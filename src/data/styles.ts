@@ -1,7 +1,7 @@
 // One flat list of styles. Each style belongs to exactly one family, and "Pro"
 // is a property of a style (a small crown), never a category of its own.
 
-export type Family = 'soft' | 'lines' | 'shapes';
+export type Family = 'soft' | 'lines' | 'shapes' | 'scenes';
 
 /** How colours are placed: rings on the canvas, stops on the ramp bar, or a centre ring + ramp. */
 export type Placement = 'spots' | 'ramp' | 'center';
@@ -14,9 +14,14 @@ export interface Param {
   format?: (v: number) => string;
 }
 
+export type StyleId =
+  | 'flow' | 'mesh' | 'still' | 'retro' | 'ios' | 'watercolor' | 'sky' | 'sunrise' | 'kasane' | 'melt' | 'aurora' | 'silk' | 'haze'
+  | 'linear' | 'stripes' | 'waves' | 'bars' | 'columns' | 'prism' | 'lines'
+  | 'radial' | 'conic' | 'glow' | 'pixel' | 'glassy' | 'rings' | 'blocks' | 'beehive' | 'balls' | 'forms'
+  | 'mist' | 'skyline' | 'glint' | 'rang';
+
 export interface StyleDef {
   id: StyleId;
-  index: number; // value of u_style in the shader
   name: string;
   family: Family;
   pro: boolean;
@@ -25,128 +30,94 @@ export interface StyleDef {
   params: Param[]; // at most 4, mapped to u_p.xyzw
 }
 
-export type StyleId =
-  | 'flow' | 'mesh' | 'aurora' | 'sky' | 'silk' | 'haze'
-  | 'linear' | 'stripes' | 'waves' | 'bars'
-  | 'radial' | 'conic' | 'glow' | 'pixel';
-
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const deg = (v: number) => `${Math.round(v * 360)}°`;
+const int = (min: number, max: number) => (v: number) => `${Math.round(min + v * (max - min))}`;
+const P = (key: string, label: string, def: number, format: (v: number) => string = pct): Param => ({ key, label, def, format });
 
 export const FAMILIES: { id: Family; label: string; hint: string }[] = [
   { id: 'soft', label: 'Soft', hint: 'Blurred fields of colour' },
   { id: 'lines', label: 'Lines', hint: 'Bands, stripes and bars' },
-  { id: 'shapes', label: 'Shapes', hint: 'Circles, glows and pixels' },
+  { id: 'shapes', label: 'Shapes', hint: 'Circles, tiles and forms' },
+  { id: 'scenes', label: 'Scenes', hint: 'Landscapes and light' },
 ];
 
 export const STYLES: StyleDef[] = [
-  {
-    id: 'flow', index: 0, name: 'Flow', family: 'soft', pro: false, placement: 'spots',
-    hint: 'Colours drift into each other like smoke.',
-    params: [
-      { key: 'warp', label: 'Warp', def: 0.55, format: pct },
-      { key: 'scale', label: 'Scale', def: 0.35, format: pct },
-      { key: 'blend', label: 'Blend', def: 0.55, format: pct },
-    ],
-  },
-  {
-    id: 'mesh', index: 1, name: 'Mesh', family: 'soft', pro: false, placement: 'spots',
-    hint: 'Each ring paints a soft patch of its colour.',
-    params: [{ key: 'blend', label: 'Blend', def: 0.5, format: pct }],
-  },
-  {
-    id: 'aurora', index: 2, name: 'Aurora', family: 'soft', pro: true, placement: 'ramp',
-    hint: 'Glowing curtains over the first colour.',
-    params: [
-      { key: 'height', label: 'Height', def: 0.5, format: pct },
-      { key: 'wave', label: 'Wave', def: 0.5, format: pct },
-      { key: 'glow', label: 'Glow', def: 0.6, format: pct },
-    ],
-  },
-  {
-    id: 'sky', index: 3, name: 'Sky', family: 'soft', pro: false, placement: 'ramp',
-    hint: 'Top to bottom, like a horizon.',
-    params: [
-      { key: 'curve', label: 'Curve', def: 0.5, format: pct },
-      { key: 'haze', label: 'Haze', def: 0.4, format: pct },
-    ],
-  },
-  {
-    id: 'silk', index: 4, name: 'Silk', family: 'soft', pro: true, placement: 'ramp',
-    hint: 'Folded fabric with a soft sheen.',
-    params: [
-      { key: 'folds', label: 'Folds', def: 0.4, format: pct },
-      { key: 'angle', label: 'Angle', def: 0.12, format: deg },
-      { key: 'sheen', label: 'Sheen', def: 0.5, format: pct },
-    ],
-  },
-  {
-    id: 'haze', index: 5, name: 'Haze', family: 'soft', pro: false, placement: 'ramp',
-    hint: 'Cloudy noise mapped to your colours.',
-    params: [
-      { key: 'scale', label: 'Scale', def: 0.25, format: pct },
-      { key: 'contrast', label: 'Contrast', def: 0.2, format: pct },
-    ],
-  },
-  {
-    id: 'linear', index: 6, name: 'Linear', family: 'lines', pro: false, placement: 'ramp',
-    hint: 'A classic straight gradient. Exports as exact CSS.',
-    params: [{ key: 'angle', label: 'Angle', def: 0.375, format: deg }],
-  },
-  {
-    id: 'stripes', index: 7, name: 'Stripes', family: 'lines', pro: false, placement: 'ramp',
-    hint: 'Repeating bands of colour.',
-    params: [
-      { key: 'angle', label: 'Angle', def: 0.125, format: deg },
-      { key: 'count', label: 'Count', def: 0.3, format: (v) => `${Math.round(2 + v * 22)}` },
-      { key: 'soft', label: 'Softness', def: 0.5, format: pct },
-    ],
-  },
-  {
-    id: 'waves', index: 8, name: 'Waves', family: 'lines', pro: true, placement: 'ramp',
-    hint: 'Layered waves stacked down the canvas.',
-    params: [
-      { key: 'amp', label: 'Height', def: 0.5, format: pct },
-      { key: 'freq', label: 'Length', def: 0.35, format: pct },
-      { key: 'layers', label: 'Layers', def: 0.35, format: (v) => `${Math.round(3 + v * 13)}` },
-    ],
-  },
-  {
-    id: 'bars', index: 9, name: 'Bars', family: 'lines', pro: false, placement: 'ramp',
-    hint: 'Vertical bars that fade into each other.',
-    params: [
-      { key: 'count', label: 'Count', def: 0.3, format: (v) => `${Math.round(4 + v * 36)}` },
-      { key: 'fade', label: 'Fade', def: 0.6, format: pct },
-      { key: 'gap', label: 'Gap', def: 0, format: pct },
-    ],
-  },
-  {
-    id: 'radial', index: 10, name: 'Radial', family: 'shapes', pro: false, placement: 'center',
-    hint: 'Circles from a centre ring. Exports as exact CSS.',
-    params: [{ key: 'size', label: 'Size', def: 0.45, format: pct }],
-  },
-  {
-    id: 'conic', index: 11, name: 'Conic', family: 'shapes', pro: false, placement: 'center',
-    hint: 'Sweeps around a centre ring. Exports as exact CSS.',
-    params: [{ key: 'angle', label: 'Start', def: 0, format: deg }],
-  },
-  {
-    id: 'glow', index: 12, name: 'Glow', family: 'shapes', pro: true, placement: 'spots',
-    hint: 'Orbs of light on the darkest colour.',
-    params: [
-      { key: 'size', label: 'Size', def: 0.45, format: pct },
-      { key: 'power', label: 'Brightness', def: 0.6, format: pct },
-    ],
-  },
-  {
-    id: 'pixel', index: 13, name: 'Pixel', family: 'shapes', pro: false, placement: 'spots',
-    hint: 'A soft field broken into tiles.',
-    params: [
-      { key: 'cell', label: 'Tile size', def: 0.35, format: pct },
-      { key: 'gap', label: 'Gap', def: 0.1, format: pct },
-      { key: 'round', label: 'Rounding', def: 0.3, format: pct },
-    ],
-  },
+  /* Soft */
+  { id: 'flow', name: 'Flow', family: 'soft', pro: false, placement: 'spots', hint: 'Colours drift into each other like smoke.',
+    params: [P('warp', 'Warp', 0.55), P('scale', 'Scale', 0.35), P('blend', 'Blend', 0.55)] },
+  { id: 'mesh', name: 'Mesh', family: 'soft', pro: false, placement: 'spots', hint: 'Each ring paints a soft patch of its colour.',
+    params: [P('blend', 'Blend', 0.5)] },
+  { id: 'still', name: 'Still', family: 'soft', pro: false, placement: 'spots', hint: 'A mesh with a slow twist through the middle.',
+    params: [P('twist', 'Twist', 0.75), P('length', 'Wave length', 0.3), P('waves', 'Waves', 0.5), P('blend', 'Blend', 0.55)] },
+  { id: 'retro', name: 'Retro', family: 'soft', pro: false, placement: 'spots', hint: 'Big soft blobs with a film-like vignette.',
+    params: [P('blend', 'Blend', 0.65), P('vignette', 'Vignette', 0.3), P('drift', 'Drift', 0.4)] },
+  { id: 'ios', name: 'iOS', family: 'soft', pro: false, placement: 'ramp', hint: 'Phone wallpaper: a diagonal wash with two large circles.',
+    params: [P('size', 'Circle size', 0.5), P('soft', 'Softness', 0.6)] },
+  { id: 'watercolor', name: 'Watercolors', family: 'soft', pro: false, placement: 'spots', hint: 'Washes of pigment on paper. Each ring is one wash.',
+    params: [P('size', 'Wash size', 0.5), P('wet', 'Wetness', 0.5), P('detail', 'Detail', 0.4), P('edges', 'Dry edges', 0.6)] },
+  { id: 'sky', name: 'Sky', family: 'soft', pro: false, placement: 'ramp', hint: 'Top to bottom, like a horizon.',
+    params: [P('curve', 'Curve', 0.5), P('haze', 'Haze', 0.4)] },
+  { id: 'sunrise', name: 'Sunrise', family: 'soft', pro: false, placement: 'ramp', hint: 'A painted dawn with brushy streaks.',
+    params: [P('tilt', 'Tilt', 0.5), P('curve', 'Curve', 0.55), P('brush', 'Brush', 0.5)] },
+  { id: 'kasane', name: 'Kasane', family: 'soft', pro: true, placement: 'ramp', hint: 'Soft layers stacked like folded silk.',
+    params: [P('layers', 'Layers', 0.3, int(3, 12)), P('blend', 'Blend', 0.6), P('melt', 'Melt', 0.5), P('tilt', 'Tilt', 0.5)] },
+  { id: 'melt', name: 'Melt', family: 'soft', pro: true, placement: 'ramp', hint: 'Bands that drip into each other, with a glow.',
+    params: [P('bands', 'Bands', 0.3, int(3, 13)), P('melt', 'Melt', 0.6), P('peaks', 'Peaks', 0.4), P('glow', 'Glow', 0.6)] },
+  { id: 'aurora', name: 'Aurora', family: 'soft', pro: true, placement: 'ramp', hint: 'Glowing curtains over the darkest colour.',
+    params: [P('height', 'Height', 0.5), P('wave', 'Wave', 0.5), P('glow', 'Glow', 0.6)] },
+  { id: 'silk', name: 'Silk', family: 'soft', pro: true, placement: 'ramp', hint: 'Folded fabric with a soft sheen.',
+    params: [P('folds', 'Folds', 0.4), P('angle', 'Angle', 0.12, deg), P('sheen', 'Sheen', 0.5)] },
+  { id: 'haze', name: 'Haze', family: 'soft', pro: false, placement: 'ramp', hint: 'Cloudy noise mapped to your colours.',
+    params: [P('scale', 'Scale', 0.25), P('contrast', 'Contrast', 0.2)] },
+
+  /* Lines */
+  { id: 'linear', name: 'Linear', family: 'lines', pro: false, placement: 'ramp', hint: 'A classic straight gradient. Exports as exact CSS.',
+    params: [P('angle', 'Angle', 0.375, deg)] },
+  { id: 'stripes', name: 'Stripes', family: 'lines', pro: false, placement: 'ramp', hint: 'Repeating bands of colour.',
+    params: [P('angle', 'Angle', 0.125, deg), P('count', 'Count', 0.3, int(2, 24)), P('soft', 'Softness', 0.5)] },
+  { id: 'waves', name: 'Waves', family: 'lines', pro: true, placement: 'ramp', hint: 'Layered waves stacked down the canvas.',
+    params: [P('amp', 'Height', 0.5), P('freq', 'Length', 0.35), P('layers', 'Layers', 0.35, int(3, 16))] },
+  { id: 'bars', name: 'Bars', family: 'lines', pro: false, placement: 'ramp', hint: 'Vertical bars that fade into each other.',
+    params: [P('count', 'Count', 0.3, int(4, 40)), P('fade', 'Fade', 0.6), P('gap', 'Gap', 0)] },
+  { id: 'columns', name: 'Columns', family: 'lines', pro: false, placement: 'ramp', hint: 'Columns rising like a bar chart. The first colour is the backdrop.',
+    params: [P('envelope', 'Arch', 0.2), P('count', 'Count', 0.35, int(6, 36)), P('spread', 'Spread', 0.4)] },
+  { id: 'prism', name: 'Prism', family: 'lines', pro: false, placement: 'ramp', hint: 'Strips of light peaking in the middle.',
+    params: [P('width', 'Across', 0.45), P('height', 'Height', 0.7), P('strips', 'Strips', 0.4, int(6, 32)), P('facets', 'Facets', 0.5)] },
+  { id: 'lines', name: 'Lines', family: 'lines', pro: false, placement: 'ramp', hint: 'Two thick tubes snaking across the lightest colour.',
+    params: [P('turns', 'Turns', 0.25), P('amp', 'Amplitude', 0.5), P('thick', 'Thickness', 0.55), P('shadow', 'Shadow', 0.6)] },
+
+  /* Shapes */
+  { id: 'radial', name: 'Radial', family: 'shapes', pro: false, placement: 'center', hint: 'Circles from a centre ring. Exports as exact CSS.',
+    params: [P('size', 'Size', 0.45)] },
+  { id: 'conic', name: 'Conic', family: 'shapes', pro: false, placement: 'center', hint: 'Sweeps around a centre ring. Exports as exact CSS.',
+    params: [P('angle', 'Start', 0, deg)] },
+  { id: 'glow', name: 'Glow', family: 'shapes', pro: true, placement: 'spots', hint: 'Orbs of light on the darkest colour.',
+    params: [P('size', 'Size', 0.45), P('power', 'Brightness', 0.6)] },
+  { id: 'pixel', name: 'Pixel', family: 'shapes', pro: false, placement: 'spots', hint: 'A soft field broken into tiles.',
+    params: [P('cell', 'Tile size', 0.35), P('gap', 'Gap', 0.1), P('round', 'Rounding', 0.3)] },
+  { id: 'glassy', name: 'Glassy', family: 'shapes', pro: false, placement: 'spots', hint: 'Frosted glass tiles over a soft field.',
+    params: [P('tiles', 'Tiles', 0.35), P('frost', 'Frost', 0.5), P('refract', 'Refract', 0.6)] },
+  { id: 'rings', name: 'Rings', family: 'shapes', pro: false, placement: 'center', hint: 'Ripples spreading from the centre ring.',
+    params: [P('count', 'Ripples', 0.35), P('melt', 'Melt', 0.5), P('glow', 'Glow', 0.5)] },
+  { id: 'blocks', name: 'Blocks', family: 'shapes', pro: false, placement: 'center', hint: 'Nested rectangles around the centre ring.',
+    params: [P('steps', 'Steps', 0.3, int(2, 12)), P('width', 'Width', 0.4), P('height', 'Height', 0.4), P('edge', 'Edge blur', 0.5)] },
+  { id: 'beehive', name: 'Beehive', family: 'shapes', pro: false, placement: 'ramp', hint: 'Honeycomb cells with a bevelled edge.',
+    params: [P('size', 'Cell size', 0.5), P('variety', 'Variety', 0.4), P('bevel', 'Bevel', 0.6)] },
+  { id: 'balls', name: 'Balls', family: 'shapes', pro: false, placement: 'ramp', hint: 'Rows of shiny spheres on the darkest colour.',
+    params: [P('count', 'Count', 0.35), P('size', 'Size', 0.7), P('shine', 'Shine', 0.6)] },
+  { id: 'forms', name: 'Forms', family: 'shapes', pro: false, placement: 'center', hint: 'One big shape on the lightest colour.',
+    params: [P('shape', 'Shape', 0, (v) => ['Arch', 'Circle', 'Flower', 'Diamond'][Math.min(3, Math.floor(v * 4))]), P('size', 'Size', 0.6), P('fade', 'Edge fade', 0.15)] },
+
+  /* Scenes */
+  { id: 'mist', name: 'Mist', family: 'scenes', pro: false, placement: 'ramp', hint: 'Mountain ranges fading into the haze.',
+    params: [P('ranges', 'Ranges', 0.4, int(3, 8)), P('horizon', 'Horizon', 0.5), P('haze', 'Haze', 0.6), P('peaks', 'Peaks', 0.5)] },
+  { id: 'skyline', name: 'Skyline', family: 'scenes', pro: false, placement: 'ramp', hint: 'A city at dusk under your gradient.',
+    params: [P('density', 'Density', 0.5), P('height', 'Height', 0.5), P('haze', 'Haze', 0.5)] },
+  { id: 'glint', name: 'Glint', family: 'scenes', pro: false, placement: 'ramp', hint: 'Sunlight sparkling on water.',
+    params: [P('amount', 'Sparkles', 0.5), P('size', 'Size', 0.4)] },
+  { id: 'rang', name: 'Rang', family: 'scenes', pro: true, placement: 'ramp', hint: 'Light breaking over a curved horizon.',
+    params: [P('size', 'Curve', 0.4), P('blur', 'Blur', 0.5), P('glow', 'Glow', 0.6)] },
 ];
 
 export const styleById = (id: StyleId) => STYLES.find((s) => s.id === id) ?? STYLES[0];

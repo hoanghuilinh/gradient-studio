@@ -24,7 +24,11 @@ export interface Design {
   speed: number; // 0..1
   seed: number;
   paletteName: string; // name of the preset the colours came from, or "Custom"
+  /** Centre ring for Radial, Conic, Rings, Blocks and Forms, 0..1. Older saves lack it. */
+  center?: { x: number; y: number };
 }
+
+export const centerOf = (d: Design) => d.center ?? { x: 0.5, y: 0.5 };
 
 const SPOTS: [number, number][] = [
   [0.22, 0.2], [0.8, 0.28], [0.3, 0.78], [0.78, 0.8], [0.52, 0.5], [0.12, 0.5],
@@ -50,6 +54,7 @@ export function defaultDesign(): Design {
     motion: false,
     speed: 0.35,
     seed: 0.37,
+    center: { x: 0.5, y: 0.5 },
   };
 }
 
@@ -70,7 +75,7 @@ export function shuffle(d: Design): Design {
 /** Rings and stops back to their tidy defaults, sliders back to the style defaults. */
 export function resetLayout(d: Design): Design {
   const fresh = coloursFromHex(d.colours.map((c) => c.hex));
-  return { ...d, colours: fresh, params: { ...d.params, [d.style]: undefined } };
+  return { ...d, colours: fresh, center: { x: 0.5, y: 0.5 }, params: { ...d.params, [d.style]: undefined } };
 }
 
 export function addColour(d: Design): Design {

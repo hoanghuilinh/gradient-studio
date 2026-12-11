@@ -265,7 +265,7 @@ export function App() {
           </aside>
 
           <section className="work">
-            <Stage ref={stageRef} design={design} onColours={setColours} />
+            <Stage ref={stageRef} design={design} onColours={setColours} onCenter={(center) => update({ center })} />
             <div className="bar">
               <div className="bar-title">
                 <strong>{title}</strong>

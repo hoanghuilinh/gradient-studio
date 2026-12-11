@@ -27,7 +27,7 @@ export function ProDialog({ reason, onClose, onUpgrade }: { reason: string; onCl
     <Dialog title="Unlock Pro" onClose={onClose}>
       <p className="dialog-lead">{reason}</p>
       <ul className="pro-list">
-        <li><Icon name="check" size={16} /> Every style, including Aurora, Silk, Waves and Glow</li>
+        <li><Icon name="check" size={16} /> All 34 styles, including Aurora, Silk, Melt, Kasane and Rang</li>
         <li><Icon name="check" size={16} /> 4K and 5K exports</li>
         <li><Icon name="check" size={16} /> Unlimited saved gradients</li>
       </ul>

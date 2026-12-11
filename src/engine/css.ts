@@ -1,5 +1,5 @@
 import { styleById } from '../data/styles';
-import { paramsOf, type Design } from '../state/design';
+import { centerOf, paramsOf, type Design } from '../state/design';
 import { lightness } from './color';
 
 const pct = (v: number) => `${+(v * 100).toFixed(1)}%`;
@@ -15,7 +15,7 @@ export function toCss(d: Design, aspect: number): CssResult {
   const p = paramsOf(d);
   const sorted = [...d.colours].sort((a, b) => a.stop - b.stop);
   const stops = (scale = 1) => sorted.map((c) => `${c.hex} ${pct(c.stop * scale)}`).join(', ');
-  const centre = d.colours[0];
+  const centre = centerOf(d);
   const wrap = (body: string, fallback: string) =>
     `background: ${fallback};\nbackground: ${body};`;
 
