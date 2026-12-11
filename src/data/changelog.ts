@@ -17,6 +17,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Gallery with 24 ready-made starting points you can open and edit.' },
       { tag: 'new', text: 'Palettes page: every colour has a name, and one click copies its hex code.' },
       { tag: 'new', text: 'Centre ring for Radial, Conic, Rings, Blocks and Forms.' },
+      { tag: 'new', text: 'Copy image: put a 1920×1080 PNG on the clipboard and paste it into Figma, Notion or a chat.' },
       { tag: 'improved', text: 'Colours blend in OKLab, so mixes stay bright instead of turning grey.' },
       { tag: 'improved', text: 'The panel follows your work: 1 Style, 2 Colours, 3 Adjust.' },
       { tag: 'improved', text: 'Your draft comes back on its own, without a pop-up over the canvas.' },

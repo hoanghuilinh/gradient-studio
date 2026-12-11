@@ -33,12 +33,14 @@ export const VIDEO_SIZES: VideoSize[] = [
 
 interface Props {
   canVideo: boolean;
+  canCopyImage: boolean;
+  onCopyImage: () => void;
   onPng: (size: ExportSize) => void;
   onVideo: (size: VideoSize) => void;
   onCss: () => void;
 }
 
-export function ExportMenu({ canVideo, onPng, onVideo, onCss }: Props) {
+export function ExportMenu({ canVideo, canCopyImage, onCopyImage, onPng, onVideo, onCss }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -68,6 +70,12 @@ export function ExportMenu({ canVideo, onPng, onVideo, onCss }: Props) {
               <span>{s.label}</span>
             </button>
           ))}
+          {canCopyImage && (
+            <button role="menuitem" className="menu-item" onClick={() => { setOpen(false); onCopyImage(); }}>
+              <Icon name="copy" size={16} />
+              <span>Copy image · 1920×1080</span>
+            </button>
+          )}
           {canVideo && (
             <>
               <div className="menu-sep" />

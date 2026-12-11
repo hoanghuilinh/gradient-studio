@@ -20,6 +20,8 @@ import {
   removeColour, resetLayout, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
 } from './state/design';
 
+const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
+
 function initialDesign(): Design {
   const m = location.hash.match(/^#d=(.+)$/);
   if (m) {
@@ -120,6 +122,21 @@ export function App() {
 
   /* ---------- actions ---------- */
   const title = `${design.paletteName === 'Custom' ? 'Custom colours' : design.paletteName}`;
+
+  // Paste straight into Figma, Notion, Slides or chat. The ClipboardItem gets a
+  // promise so Safari still sees the click as the user gesture while we render.
+  const copyImage = async () => {
+    setBusy('Rendering…');
+    try {
+      const png = renderToBlob(design, 1920, 1080, stageRef.current?.time() ?? 0);
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+      setToast('Image copied. Paste it anywhere');
+    } catch {
+      setToast('Copy failed. Your browser blocked the clipboard.');
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const exportPng = async (size: ExportSize) => {
     const stage = stageRef.current;
@@ -318,7 +335,7 @@ export function App() {
                 </button>
                 <button className="btn" onClick={save}><Icon name="bookmark" size={16} /> Save</button>
                 <button className="btn" onClick={share}><Icon name="link" size={16} /> Share</button>
-                <ExportMenu canVideo={!!videoFormat()} onPng={exportPng} onVideo={exportVideo} onCss={showCss} />
+                <ExportMenu canVideo={!!videoFormat()} canCopyImage={canCopyImage} onCopyImage={copyImage} onPng={exportPng} onVideo={exportVideo} onCss={showCss} />
               </div>
             </div>
           </section>
