@@ -2,7 +2,7 @@
 
 ## Trạng thái (11/12/2026)
 
-- Bản 1.0 đã xong và nằm trên `main`: 34 kiểu trong 4 nhóm (Soft, Lines, Shapes, Scenes), Gallery 24 mẫu, Palettes 12 bộ, Saved, What's new, xuất PNG (tới 5K), CSS, video (WebM, MP4 trên Safari), link chia sẻ, sáng và tối.
+- Bản 1.0 đã xong và nằm trên `main`: 34 kiểu trong 4 nhóm (Soft, Lines, Shapes, Scenes), Gallery 24 mẫu, Palettes 12 bộ, Saved, What's new, xuất PNG (tới 5K), copy ảnh 1920×1080 vào clipboard (dán vào Figma, Notion), CSS, video (WebM, MP4 trên Safari), link chia sẻ, sáng và tối.
 - Miễn phí hoàn toàn, giấy phép MIT. Không còn gói Pro.
 - CI: job `check` (lint, typecheck, build) và job `e2e` (Playwright: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi ở 5 trang, 375px và 1280px, sáng và tối).
 - Video WebM có thời lượng đúng (trước đây trình phát báo không rõ, không tua được).
@@ -37,6 +37,8 @@
 - Xoá các nhánh `claude/...` đã merge (proxy chặn Claude xoá; bật mục "Automatically delete head branches" bên dưới thì về sau tự xoá): https://github.com/hoanghuilinh/gradient-studio/branches
 - Bật Web Analytics: https://vercel.com/hoanghuilinhs-projects/gradient-studio/analytics (nút Enable).
 - Thử trên điện thoại thật theo `docs/kiem-tra-dien-thoai.md`.
+- Gửi Claude tên miền production (ví dụ `gradient-studio-xxx.vercel.app`), để Claude xin mở mạng cho đúng tên miền đó và tự kiểm tra trang thật sau mỗi lần deploy. Link preview của từng PR có khoá đăng nhập Vercel nên không dùng được.
+- Chọn tên miền riêng (nếu có) trước khi làm SEO; gắn tại https://vercel.com/hoanghuilinhs-projects/gradient-studio/settings/domains
 - Duyệt kế hoạch SEO: `docs/ke-hoach-seo.md` (3 câu hỏi cuối file).
 - Chuyển repo sang Public: https://github.com/hoanghuilinh/gradient-studio/settings (cuối trang, Danger Zone, Change visibility).
 - Bật "Automatically delete head branches": https://github.com/hoanghuilinh/gradient-studio/settings (mục Pull Requests).

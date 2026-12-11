@@ -50,6 +50,21 @@ test('PNG export downloads a file', async ({ page }) => {
   expect(download.suggestedFilename()).toMatch(/-1920x1080\.png$/);
 });
 
+test('copy image puts a PNG on the clipboard', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await page.getByRole('button', { name: /Export/ }).click();
+  await page.getByRole('menuitem', { name: /Copy image/ }).click();
+  await expect(page.locator('.toast')).toContainText('Image copied');
+  const png = await page.evaluate(async () => {
+    const [item] = await navigator.clipboard.read();
+    const blob = await item.getType('image/png');
+    const bmp = await createImageBitmap(blob);
+    return [bmp.width, bmp.height];
+  });
+  expect(png).toEqual([1920, 1080]);
+});
+
 test('share link round-trips the design', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
