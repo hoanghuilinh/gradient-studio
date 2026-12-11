@@ -181,5 +181,12 @@ export async function renderVideo(
   await done;
   stream.getTracks().forEach((tr) => tr.stop());
   r.dispose();
-  return { blob: new Blob(chunks, { type: fmt.mime.split(';')[0] }), ext: fmt.ext };
+  let blob = new Blob(chunks, { type: fmt.mime.split(';')[0] });
+  // Browsers leave the duration out of recorded WebM files, so some players
+  // show it as unknown and cannot seek. Write it in afterwards.
+  if (fmt.ext === 'webm') {
+    const { default: fixWebmDuration } = await import('fix-webm-duration');
+    blob = await fixWebmDuration(blob, seconds * 1000, { logger: false });
+  }
+  return { blob, ext: fmt.ext };
 }

@@ -39,4 +39,4 @@ Sửa file này trước, rồi mới code.
 ## Kiểm tra mỗi lần đổi giao diện
 
 - Chụp 375px và 1280px, sáng và tối, cả 5 trang.
-- axe-core trên cả 5 trang ở 4 tổ hợp trên: 0 lỗi.
+- axe-core trên cả 5 trang ở 4 tổ hợp trên: 0 lỗi. Đã tự động trong `e2e/a11y.spec.ts`, chạy ở CI (job `e2e`).
