@@ -1,8 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { colourName } from '../data/palettes';
-import { styleById } from '../data/styles';
-import { Renderer } from '../engine/renderer';
-import { centerOf, type Colour, type Design } from '../state/design';
+import { colourName } from '@/data/palettes';
+import { styleById } from '@/data/styles';
+import { Renderer } from '@/engine/renderer';
+import { centerOf, type Colour, type Design } from '@/state/design';
 
 export interface StageHandle {
   /** Current animation time, so exports match the frame on screen. */

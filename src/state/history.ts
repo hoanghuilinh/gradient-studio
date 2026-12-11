@@ -1,51 +1,34 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState, type SetStateAction } from 'react';
 
 const LIMIT = 100;
 /** Changes closer together than this (a drag, a slider) count as one step. */
 const GROUP_MS = 400;
 
+interface Stacks<T> { present: T; past: T[]; future: T[]; last: number }
+
 /**
- * Undo and redo for a value held in React state. It watches the value, so every
- * way of changing it is covered without touching the setters.
+ * useState with undo and redo. Every change made through the returned setter is
+ * recorded, so callers keep using it exactly like a state setter.
  */
-export function useHistory<T>(value: T, set: (v: T) => void) {
-  const past = useRef<T[]>([]);
-  const future = useRef<T[]>([]);
-  const prev = useRef(value);
-  const skip = useRef(false);
-  const lastChange = useRef(0);
-  const [, bump] = useState(0);
+export function useUndoable<T>(init: () => T) {
+  const [s, setS] = useState<Stacks<T>>(() => ({ present: init(), past: [], future: [], last: 0 }));
 
-  useEffect(() => {
-    if (Object.is(value, prev.current)) return;
-    if (skip.current) {
-      skip.current = false;
-    } else {
-      const now = performance.now();
-      if (now - lastChange.current > GROUP_MS) {
-        past.current.push(prev.current);
-        if (past.current.length > LIMIT) past.current.shift();
-      }
-      future.current = [];
-      lastChange.current = now;
-      bump((n) => n + 1);
-    }
-    prev.current = value;
-  }, [value]);
+  const set = useCallback((u: SetStateAction<T>) => {
+    const now = Date.now();
+    setS((st) => {
+      const next = typeof u === 'function' ? (u as (p: T) => T)(st.present) : u;
+      if (Object.is(next, st.present)) return st;
+      const grouped = now - st.last < GROUP_MS;
+      return { present: next, past: grouped ? st.past : [...st.past, st.present].slice(-LIMIT), future: [], last: now };
+    });
+  }, []);
 
-  const move = useCallback((from: React.MutableRefObject<T[]>, to: React.MutableRefObject<T[]>) => {
-    const v = from.current.pop();
-    if (v === undefined) return false;
-    to.current.push(prev.current);
-    skip.current = true;
-    lastChange.current = 0;
-    set(v);
-    bump((n) => n + 1);
-    return true;
-  }, [set]);
+  const undo = useCallback(() => setS((st) => (st.past.length
+    ? { present: st.past[st.past.length - 1], past: st.past.slice(0, -1), future: [st.present, ...st.future], last: 0 }
+    : st)), []);
+  const redo = useCallback(() => setS((st) => (st.future.length
+    ? { present: st.future[0], past: [...st.past, st.present], future: st.future.slice(1), last: 0 }
+    : st)), []);
 
-  const undo = useCallback(() => move(past, future), [move]);
-  const redo = useCallback(() => move(future, past), [move]);
-
-  return { undo, redo, canUndo: past.current.length > 0, canRedo: future.current.length > 0 };
+  return [s.present, set, { undo, redo, canUndo: s.past.length > 0, canRedo: s.future.length > 0 }] as const;
 }

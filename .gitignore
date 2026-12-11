@@ -5,3 +5,7 @@ dist
 test-results
 playwright-report
 *.tsbuildinfo
+.next
+out
+next-env.d.ts
+.vercel

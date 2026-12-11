@@ -1,5 +1,5 @@
-import { styleById } from '../data/styles';
-import { paramsOf, type Design } from '../state/design';
+import { styleById } from '@/data/styles';
+import { paramsOf, type Design } from '@/state/design';
 import { Icon } from './Icon';
 import { Slider } from './Slider';
 

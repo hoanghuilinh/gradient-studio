@@ -1,3 +1,4 @@
+import './styles.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdjustPanel } from './components/AdjustPanel';
 import { ColourPanel } from './components/ColourPanel';
@@ -6,20 +7,20 @@ import { COPY_SIZES, ExportMenu, type ExportSize, type VideoSize } from './compo
 import { GalleryView } from './components/GalleryView';
 import { PaletteView } from './components/PaletteView';
 import { NewsView } from './components/NewsView';
-import type { GalleryItem } from './data/gallery';
+import type { GalleryItem } from '@/data/gallery';
 import { Icon } from './components/Icon';
 import { SavedView } from './components/SavedView';
 import { Stage, type StageHandle } from './components/Stage';
 import { StylePicker } from './components/StylePicker';
-import { PALETTES } from './data/palettes';
-import { STYLES, defaultParams, styleById, type StyleId } from './data/styles';
-import { toCss } from './engine/css';
-import { renderThumb, renderToBlob, renderVideo, videoFormat } from './engine/renderer';
+import { PALETTES } from '@/data/palettes';
+import { STYLES, defaultParams, styleById, type StyleId } from '@/data/styles';
+import { toCss } from '@/engine/css';
+import { renderThumb, renderToBlob, renderVideo, videoFormat } from '@/engine/renderer';
 import {
   addColour, decodeShare, defaultDesign, encodeShare, fromPalette, loadDraft, loadSaved, paramsOf,
   removeColour, resetLayout, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
-} from './state/design';
-import { useHistory } from './state/history';
+} from '@/state/design';
+import { useUndoable } from '@/state/history';
 
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const MOD = IS_MAC ? '⌘' : 'Ctrl+';
@@ -53,7 +54,7 @@ const viewFromHash = (): View => {
 };
 
 export function App() {
-  const [design, setDesign] = useState<Design>(initialDesign);
+  const [design, setDesign, hist] = useUndoable<Design>(initialDesign);
   const [view, setView] = useState<View>(() => viewFromHash());
   const [saved, setSaved] = useState<SavedItem[]>(loadSaved);
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('gs-theme') as Theme) || 'light');
@@ -62,7 +63,6 @@ export function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [copySize, setCopySize] = useState<ExportSize>(COPY_SIZES[1]);
   const [keysOpen, setKeysOpen] = useState(false);
-  const hist = useHistory(design, setDesign);
   const stageRef = useRef<StageHandle>(null);
 
   const style = styleById(design.style);
@@ -105,8 +105,8 @@ export function App() {
   }, [thumbKey]);
 
   /* ---------- edits ---------- */
-  const update = useCallback((patch: Partial<Design>) => setDesign((d) => ({ ...d, ...patch })), []);
-  const setColours = useCallback((colours: Colour[]) => setDesign((d) => ({ ...d, colours })), []);
+  const update = useCallback((patch: Partial<Design>) => setDesign((d) => ({ ...d, ...patch })), [setDesign]);
+  const setColours = useCallback((colours: Colour[]) => setDesign((d) => ({ ...d, colours })), [setDesign]);
   const setParam = (i: number, v: number) =>
     setDesign((d) => {
       const p = [...paramsOf(d)];

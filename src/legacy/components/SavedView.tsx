@@ -1,5 +1,5 @@
-import { styleById } from '../data/styles';
-import type { SavedItem } from '../state/design';
+import { styleById } from '@/data/styles';
+import type { SavedItem } from '@/state/design';
 import { Icon } from './Icon';
 
 interface Props {

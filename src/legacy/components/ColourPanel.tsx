@@ -1,5 +1,5 @@
-import { PALETTES, colourName } from '../data/palettes';
-import { MAX_COLOURS, MIN_COLOURS, type Design } from '../state/design';
+import { PALETTES, colourName } from '@/data/palettes';
+import { MAX_COLOURS, MIN_COLOURS, type Design } from '@/state/design';
 import { Icon } from './Icon';
 
 interface Props {

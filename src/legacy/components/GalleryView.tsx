@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { GALLERY, type GalleryItem } from '../data/gallery';
-import { FAMILIES, styleById, type Family } from '../data/styles';
-import { renderThumb } from '../engine/renderer';
-import type { Design } from '../state/design';
+import { GALLERY, type GalleryItem } from '@/data/gallery';
+import { FAMILIES, styleById, type Family } from '@/data/styles';
+import { renderThumb } from '@/engine/renderer';
+import type { Design } from '@/state/design';
 
 interface Props {
   toDesign: (item: GalleryItem) => Design;
