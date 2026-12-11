@@ -14,6 +14,8 @@ npm run dev
 
 Build bản production: `npm run build` (kết quả trong `dist/`).
 
+Kiểm tra tự động (Playwright, chạy trên bản build): `npm run build && npm run test:e2e`. Lần đầu trên máy mới cần `npx playwright install chromium`.
+
 Các trang: `#gallery`, `#palettes`, `#saved`, `#news` (Studio là trang mặc định).
 
 ## Thay đổi so với bản cũ

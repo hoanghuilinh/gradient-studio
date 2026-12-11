@@ -1,0 +1,21 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const PAGES = ['', '#gallery', '#palettes', '#saved', '#news'];
+
+for (const theme of ['light', 'dark'] as const) {
+  for (const width of [1280, 375]) {
+    test(`axe: no violations, ${theme}, ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
+      for (const hash of PAGES) {
+        await page.goto(`/${hash}`);
+        await page.reload();
+        if (hash === '#gallery') await expect(page.locator('.g-card img')).toHaveCount(24, { timeout: 30_000 });
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        const summary = violations.map((v) => `${hash || '#studio'} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`);
+        expect(summary).toEqual([]);
+      }
+    });
+  }
+}

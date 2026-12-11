@@ -4,7 +4,8 @@
 
 - Bản 1.0 đã xong và nằm trên `main`: 34 kiểu trong 4 nhóm (Soft, Lines, Shapes, Scenes), Gallery 24 mẫu, Palettes 12 bộ, Saved, What's new, xuất PNG (tới 5K), CSS, video (WebM, MP4 trên Safari), link chia sẻ, sáng và tối.
 - Miễn phí hoàn toàn, giấy phép MIT. Không còn gói Pro.
-- CI: lint, typecheck, build mỗi lần push và PR. axe-core 0 lỗi ở 5 trang, 375px và 1280px, sáng và tối.
+- CI: job `check` (lint, typecheck, build) và job `e2e` (Playwright: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi ở 5 trang, 375px và 1280px, sáng và tối).
+- Video WebM có thời lượng đúng (trước đây trình phát báo không rõ, không tua được).
 - Repo đang **Private**. Workflow GitHub Pages có sẵn nhưng tự bỏ qua cho tới khi repo Public.
 - Bản xem thử (artifact): https://claude.ai/artifact/6Z6fmkGazKLyJUTXm2FCVJ. Trong khung này trình duyệt chặn tải file và link `#d=…`.
 
@@ -21,6 +22,8 @@
 | 11/12 | Miễn phí, MIT, bỏ Pro | Quyết định của Linh |
 | 11/12 | Thêm ESLint (`typescript-eslint`, `eslint-plugin-react-hooks`) | Bắt lỗi hook sớm, giống dự án Healing Icons |
 | 11/12 | Commit bằng email noreply GitHub của Linh | Gắn với tài khoản GitHub, không lộ email công việc |
+| 11/12 | Thêm `fix-webm-duration` (tải khi cần) | MediaRecorder không ghi thời lượng vào WebM; thư viện nhỏ (4 kB gzip), chỉ tải lúc xuất video |
+| 11/12 | Thêm `@playwright/test` (khoá 1.63.0) và `@axe-core/playwright` | Kiểm tra giao diện và a11y tự động trong CI thay cho chạy tay |
 
 ## Việc Linh cần làm
 

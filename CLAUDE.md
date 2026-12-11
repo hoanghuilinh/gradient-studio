@@ -17,6 +17,7 @@ Trình tạo gradient miễn phí, mã nguồn mở (MIT). Vite + React 18 + Typ
 | `npm run typecheck` | `tsc -b` |
 | `npm run build` | Build ra `dist/` |
 | `npm run check` | Cả ba lệnh trên, chạy trước khi commit |
+| `npm run test:e2e` | Playwright trên bản build: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi (cần `npm run build` trước) |
 
 ## Quy tắc lâu dài
 
@@ -43,7 +44,7 @@ grep -rn $'\xe2\x80\x94' src docs README.md CLAUDE.md
 grep -rn "lucide-react\|font-awesome\|heroicons" src
 ```
 
-Hai lệnh `grep` phải không ra kết quả. Đổi giao diện thì thêm: chụp 375px và 1280px, sáng và tối; chạy axe-core trên cả 5 trang, phải 0 lỗi (xem `docs/ui-rules.md`).
+Hai lệnh `grep` phải không ra kết quả. Đổi giao diện thì thêm: `npm run build && npm run test:e2e` (CI cũng chạy), chụp 375px và 1280px, sáng và tối (xem `docs/ui-rules.md`).
 
 ## Báo cáo cho Linh
 
