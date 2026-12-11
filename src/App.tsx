@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdjustPanel } from './components/AdjustPanel';
 import { ColourPanel } from './components/ColourPanel';
 import { CssDialog } from './components/Dialogs';
-import { ExportMenu, type ExportSize, type VideoSize } from './components/ExportMenu';
+import { COPY_SIZES, ExportMenu, type ExportSize, type VideoSize } from './components/ExportMenu';
 import { GalleryView } from './components/GalleryView';
 import { PaletteView } from './components/PaletteView';
 import { NewsView } from './components/NewsView';
@@ -49,6 +49,7 @@ export function App() {
   const [css, setCss] = useState<{ css: string; exact: boolean } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [copySize, setCopySize] = useState<ExportSize>(COPY_SIZES[1]);
   const stageRef = useRef<StageHandle>(null);
 
   const style = styleById(design.style);
@@ -125,10 +126,19 @@ export function App() {
 
   // Paste straight into Figma, Notion, Slides or chat. The ClipboardItem gets a
   // promise so Safari still sees the click as the user gesture while we render.
-  const copyImage = async () => {
+  const pixelsOf = (size: ExportSize) => {
+    if (size.w) return { w: size.w, h: size.h };
+    const el = stageRef.current?.element();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    return { w: Math.round((el?.clientWidth ?? 1600) * dpr), h: Math.round((el?.clientHeight ?? 1000) * dpr) };
+  };
+
+  const copyImage = async (size: ExportSize) => {
+    setCopySize(size);
+    const { w, h } = pixelsOf(size);
     setBusy('Rendering…');
     try {
-      const png = renderToBlob(design, 1920, 1080, stageRef.current?.time() ?? 0);
+      const png = renderToBlob(design, w, h, stageRef.current?.time() ?? 0);
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
       setToast('Image copied. Paste it anywhere');
     } catch {
@@ -140,13 +150,7 @@ export function App() {
 
   const exportPng = async (size: ExportSize) => {
     const stage = stageRef.current;
-    let { w, h } = size;
-    if (!w) {
-      const el = stage?.element();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = Math.round((el?.clientWidth ?? 1600) * dpr);
-      h = Math.round((el?.clientHeight ?? 1000) * dpr);
-    }
+    const { w, h } = pixelsOf(size);
     setBusy('Rendering…');
     try {
       const blob = await renderToBlob(design, w, h, stage?.time() ?? 0);
@@ -220,6 +224,24 @@ export function App() {
     if (document.fullscreenElement) document.exitFullscreen();
     else el.requestFullscreen?.().catch(() => setToast('Full screen is not available here'));
   };
+
+  // Cmd/Ctrl+C in the studio copies the picture when no text is selected, using the
+  // size last picked in the menu. (Cmd/Ctrl+Shift+C opens the browser's inspector.)
+  const copyRef = useRef(copyImage);
+  useEffect(() => { copyRef.current = copyImage; });
+  useEffect(() => {
+    if (!canCopyImage || view !== 'studio') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'c') return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('input, textarea, select, [contenteditable], .scrim')) return;
+      if (window.getSelection()?.toString()) return;
+      e.preventDefault();
+      copyRef.current(copySize);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [view, copySize]);
 
   /* ---------- page tint follows the gradient ---------- */
   const tint = useMemo(() => {
@@ -335,7 +357,7 @@ export function App() {
                 </button>
                 <button className="btn" onClick={save}><Icon name="bookmark" size={16} /> Save</button>
                 <button className="btn" onClick={share}><Icon name="link" size={16} /> Share</button>
-                <ExportMenu canVideo={!!videoFormat()} canCopyImage={canCopyImage} onCopyImage={copyImage} onPng={exportPng} onVideo={exportVideo} onCss={showCss} />
+                <ExportMenu canVideo={!!videoFormat()} canCopyImage={canCopyImage} copySize={copySize.id} onCopyImage={copyImage} onPng={exportPng} onVideo={exportVideo} onCss={showCss} />
               </div>
             </div>
           </section>
