@@ -6,7 +6,7 @@
   --line: rgba(20, 16, 30, 0.09);
   --text: #17141f;
   --muted: #6c6776;
-  --faint: #9a95a3;
+  --faint: #6f6a78;
   --accent: #17141f;
   --on-accent: #ffffff;
   --radius: 20px;
@@ -28,7 +28,7 @@
   --line: rgba(255, 255, 255, 0.09);
   --text: #f3f1f6;
   --muted: #a39dad;
-  --faint: #76707f;
+  --faint: #9c96a6;
   --accent: #f3f1f6;
   --on-accent: #17141f;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 48px -16px rgba(0, 0, 0, 0.6);
@@ -83,6 +83,7 @@ h1, h2, h3 { margin: 0; }
 }
 .nav button:hover { color: var(--text); }
 .nav button.is-on { background: var(--surface-solid); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+.lbl-short { display: none; }
 .count {
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
   background: var(--sunken); font-size: 11px; display: inline-grid; place-items: center;
@@ -128,7 +129,7 @@ h1, h2, h3 { margin: 0; }
 .panel section { padding: 18px 18px 20px; }
 .panel section + section { border-top: 1px solid var(--line); }
 .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; min-height: 26px; }
-.section-head h3 { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.section-head h2 { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .step {
   width: 20px; height: 20px; border-radius: 50%;
   display: inline-grid; place-items: center;
@@ -348,8 +349,14 @@ h1, h2, h3 { margin: 0; }
 }
 .p-swatch:hover { flex: 1.5; }
 .p-swatch.is-dark { color: #fff; }
+.p-label {
+  display: flex; flex-direction: column; gap: 1px; max-width: 100%;
+  padding: 3px 6px; margin: -3px -6px; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.p-swatch.is-dark .p-label { background: rgba(0, 0, 0, 0.28); }
 .p-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.p-hex { font-size: 11px; opacity: 0.75; font-family: ui-monospace, 'SF Mono', Menlo, monospace; display: inline-flex; align-items: center; gap: 3px; }
+.p-hex { font-size: 11px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; display: inline-flex; align-items: center; gap: 3px; }
 
 /* ---------- what's new ---------- */
 .news { max-width: 720px; }
@@ -361,7 +368,7 @@ h1, h2, h3 { margin: 0; }
 .release ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .release li { display: grid; grid-template-columns: 76px 1fr; gap: 10px; align-items: baseline; line-height: 1.5; }
 .tag { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; text-align: center; }
-.tag-new { background: color-mix(in oklab, #2f9e6a 16%, transparent); color: #217a51; }
+.tag-new { background: color-mix(in oklab, #2f9e6a 16%, transparent); color: #1b6644; }
 .tag-improved { background: color-mix(in oklab, #3a6df0 14%, transparent); color: #2f58c4; }
 .tag-removed { background: var(--sunken); color: var(--muted); }
 [data-theme='dark'] .tag-new { color: #6fd3a2; }
@@ -392,7 +399,18 @@ h1, h2, h3 { margin: 0; }
   .brand h1 { font-size: 18px; }
   .nav { order: 3; width: 100%; }
   .nav { overflow-x: auto; scrollbar-width: none; }
-  .nav button { flex: 1 0 auto; justify-content: center; padding: 7px 10px; font-size: 13px; white-space: nowrap; }
+  .nav button { flex: 1 0 auto; justify-content: center; padding: 7px 8px; font-size: 13px; white-space: nowrap; }
+  .lbl-long { display: none; }
+  .lbl-short { display: inline; }
+  .palette-swatches { height: 124px; }
+  .p-swatch { padding: 6px; }
+  .p-label { padding: 3px 5px; margin: -3px -5px; }
+  .p-name { white-space: normal; font-size: 11px; line-height: 1.25; }
   .bar-actions { width: 100%; }
   .bar-actions .btn { flex: 1; justify-content: center; padding: 0 10px; }
+}
+
+/* Respect reduced motion: no hover lifts, zooms or slides. The canvas only moves when the person presses Moving. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

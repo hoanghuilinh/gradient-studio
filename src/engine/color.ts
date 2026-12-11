@@ -43,3 +43,18 @@ export function randomHex(): string {
   const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
   return rgbToHex([f(0), f(8), f(4)]);
 }
+
+/** WCAG relative luminance of a hex colour. */
+export function luminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map(toLinear);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio between two hex colours (1 to 21). */
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** True when white text reads better than near-black text on this colour. */
+export const wantsLightText = (bg: string) => contrast(bg, '#FFFFFF') > contrast(bg, '#17141F');

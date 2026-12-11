@@ -1,0 +1,50 @@
+# Gradient Studio: hướng dẫn cho Claude
+
+Trình tạo gradient miễn phí, mã nguồn mở (MIT). Vite + React 18 + TypeScript, vẽ bằng WebGL. Chủ dự án: Linh.
+
+## Mở đầu mỗi phiên
+
+1. `git pull` trên `main`.
+2. Đọc file này, rồi `docs/HANDOFF.md` (trạng thái, việc tiếp theo), rồi `docs/ui-rules.md` nếu đụng giao diện.
+3. Mọi thứ cần biết nằm trong repo. Không dựa vào bộ nhớ của phiên cũ.
+
+## Lệnh
+
+| Lệnh | Việc |
+|---|---|
+| `npm run dev` | Chạy thử |
+| `npm run lint` | ESLint (có luật React hooks) |
+| `npm run typecheck` | `tsc -b` |
+| `npm run build` | Build ra `dist/` |
+| `npm run check` | Cả ba lệnh trên, chạy trước khi commit |
+
+## Quy tắc lâu dài
+
+- **Icon:** chỉ dùng [HL] Icons của Linh, qua sprite `src/sprite.ts` (sinh bằng skill hl-icons, không sửa tay). Thêm icon: sinh lại sprite với đủ tên đang dùng, cập nhật `IconName` trong `src/components/Icon.tsx`. Bỏ icon không còn dùng. Không Lucide, Heroicons, Font Awesome, Material, emoji.
+- **Không dùng dấu gạch ngang dài** (U+2014) ở code, tài liệu, giao diện.
+- **Thêm kiểu gradient:** id vào `StyleId` và mục vào `STYLES` (`src/data/styles.ts`), đoạn GLSL cùng id vào `BODIES` (`src/engine/shader.ts`). Đoạn GLSL gán màu OKLab cho `c`; thanh trượt là `u_p.xyzw` (0..1), tối đa 4.
+- **Khoá localStorage** có tiền tố `gs-` và hậu tố phiên bản (`gs-draft-v1`). Đổi cấu trúc thì đọc được dữ liệu cũ hoặc chuyển đổi, không làm mất bản lưu của người dùng.
+- **Dữ liệu ngoài** (link chia sẻ, localStorage) luôn qua hàm kiểm tra `isDesign` trước khi dùng.
+- **Thư viện mới:** chỉ thêm khi thật cần, ghi lý do vào bảng "Quyết định đã chốt" trong HANDOFF.
+
+## Quy trình
+
+- Linh duyệt bằng câu "Duyệt tất cả theo đề xuất của bạn": làm hết các mục trong "Đề xuất thêm" gần nhất.
+- Việc lớn (đổi stack, đổi cấu trúc dữ liệu, xoá tính năng): đề xuất kế hoạch, chờ duyệt. Việc nhỏ: cứ làm.
+- Mỗi việc một nhánh `claude/<chủ-đề>`, mở PR. Chờ CI xanh rồi squash merge, xoá nhánh. Claude tự merge.
+- Tác giả commit: `Linh Hoang <hoanghuilinh@users.noreply.github.com>`, cuối commit có dòng `Co-Authored-By` của Claude. Lời commit và PR viết tiếng Việt, ngắn, nói thay đổi gì và vì sao.
+- Proxy của phiên cloud chặn GraphQL: dùng REST (`gh api repos/hoanghuilinh/gradient-studio/...`). Đổi Settings repo, xoá nhánh trên GitHub qua giao diện: Linh làm tay, Claude gửi link thẳng tới trang cài đặt.
+
+## Kiểm tra trước khi commit
+
+```bash
+npm run check
+grep -rn $'\xe2\x80\x94' src docs README.md CLAUDE.md
+grep -rn "lucide-react\|font-awesome\|heroicons" src
+```
+
+Hai lệnh `grep` phải không ra kết quả. Đổi giao diện thì thêm: chụp 375px và 1280px, sáng và tối; chạy axe-core trên cả 5 trang, phải 0 lỗi (xem `docs/ui-rules.md`).
+
+## Báo cáo cho Linh
+
+Tiếng Việt, ngắn gọn, thuật ngữ kỹ thuật giữ tiếng Anh. Nói rõ cái gì đã xong và đã kiểm tra, cái gì chưa thử thật, cái gì bị chặn và vì sao. Việc Linh phải tự làm trên dịch vụ ngoài: gửi link thẳng. Luôn kết thúc bằng **Đề xuất thêm** (2 đến 4 mục, mỗi mục có lý do). Cuối phiên cập nhật `docs/HANDOFF.md`.

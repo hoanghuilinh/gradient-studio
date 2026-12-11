@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PALETTES, type Palette } from '../data/palettes';
-import { lightness } from '../engine/color';
+import { wantsLightText } from '../engine/color';
 import { Icon } from './Icon';
 
 interface Props {
@@ -41,7 +41,7 @@ export function PaletteView({ current, onUse, onCopy }: Props) {
             </div>
             <div className="palette-swatches">
               {p.colours.map((c) => {
-                const dark = lightness(c.hex) < 0.62;
+                const dark = wantsLightText(c.hex);
                 return (
                   <button
                     key={c.hex}
@@ -50,9 +50,11 @@ export function PaletteView({ current, onUse, onCopy }: Props) {
                     onClick={() => copy(c.hex)}
                     aria-label={`Copy ${c.name} ${c.hex}`}
                   >
-                    <span className="p-name">{c.name}</span>
-                    <span className="p-hex">
-                      {copied === c.hex ? <><Icon name="check" size={12} /> Copied</> : c.hex}
+                    <span className="p-label">
+                      <span className="p-name">{c.name}</span>
+                      <span className="p-hex">
+                        {copied === c.hex ? <><Icon name="check" size={12} /> Copied</> : c.hex}
+                      </span>
                     </span>
                   </button>
                 );
