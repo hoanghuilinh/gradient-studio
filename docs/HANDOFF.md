@@ -41,7 +41,7 @@
 - Thử trên điện thoại thật theo `docs/kiem-tra-dien-thoai.md`.
 - Gửi Claude tên miền production (ví dụ `gradient-studio-xxx.vercel.app`), để Claude xin mở mạng cho đúng tên miền đó và tự kiểm tra trang thật sau mỗi lần deploy. Link preview của từng PR có khoá đăng nhập Vercel nên không dùng được.
 - Chọn tên miền riêng (nếu có) trước khi làm SEO; gắn tại https://vercel.com/hoanghuilinhs-projects/gradient-studio/settings/domains
-- Duyệt kế hoạch SEO: `docs/ke-hoach-seo.md` (3 câu hỏi cuối file).
+- Duyệt kế hoạch v2 (làm lại trên Next.js, Tailwind, shadcn; đã gộp SEO): `docs/ke-hoach-v2.md`, 5 câu hỏi cuối file.
 - Chuyển repo sang Public: https://github.com/hoanghuilinh/gradient-studio/settings (cuối trang, Danger Zone, Change visibility).
 - Bật "Automatically delete head branches": https://github.com/hoanghuilinh/gradient-studio/settings (mục Pull Requests).
 
