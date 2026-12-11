@@ -19,3 +19,14 @@ for (const theme of ['light', 'dark'] as const) {
     });
   }
 }
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`404 page: links home, no axe violations, ${theme}`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/404.html');
+    await expect(page.getByRole('link', { name: 'Back to the studio' })).toHaveAttribute('href', '/');
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+  });
+}

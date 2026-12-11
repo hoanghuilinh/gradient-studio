@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found · Gradient Studio</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Inter:opsz,wght@14..32,400..650&display=swap" rel="stylesheet" />
+    <script>
+      // Same theme as the app (gs-theme), else the system setting.
+      try {
+        var t = localStorage.getItem('gs-theme');
+        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch (e) {}
+    </script>
+    <style>
+      :root { --bg: #f6f4f7; --card: rgba(255, 255, 255, 0.74); --text: #17141f; --muted: #5f5a69; --accent: #17141f; --on-accent: #fff; }
+      [data-theme='dark'] { --bg: #121016; --card: rgba(30, 27, 36, 0.8); --text: #f3f1f6; --muted: #a39dad; --accent: #f3f1f6; --on-accent: #17141f; }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: grid; place-items: center; padding: 20px; overflow: hidden;
+        background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif;
+      }
+      .wash {
+        position: fixed; inset: -20%; z-index: 0; filter: blur(60px); opacity: 0.85;
+        background:
+          radial-gradient(40% 45% at 25% 30%, #f2a7b7, transparent 70%),
+          radial-gradient(45% 50% at 75% 25%, #8fa8ff, transparent 70%),
+          radial-gradient(50% 50% at 60% 80%, #b593f0, transparent 70%),
+          radial-gradient(40% 40% at 20% 80%, #ffd3a1, transparent 70%);
+        animation: drift 18s ease-in-out infinite alternate;
+      }
+      [data-theme='dark'] .wash { opacity: 0.45; }
+      @keyframes drift { to { transform: rotate(12deg) scale(1.08) translate(2%, -2%); } }
+      @media (prefers-reduced-motion: reduce) { .wash { animation: none; } }
+      main {
+        position: relative; z-index: 1; width: min(440px, 100%); padding: 36px 32px; text-align: center;
+        background: var(--card); border-radius: 24px; backdrop-filter: blur(20px);
+        box-shadow: 0 24px 80px -24px rgba(20, 16, 30, 0.35);
+      }
+      .code { margin: 0; font: 500 15px/1 Inter, system-ui, sans-serif; letter-spacing: 0.12em; color: var(--muted); }
+      h1 { margin: 14px 0 10px; font: 500 40px/1.1 Fraunces, Georgia, serif; letter-spacing: -0.02em; }
+      p.lead { margin: 0 0 26px; line-height: 1.55; color: var(--muted); }
+      a.btn {
+        display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px;
+        background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none;
+      }
+      a.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <div class="wash" aria-hidden="true"></div>
+    <main>
+      <p class="code">404</p>
+      <h1>This page drifted off</h1>
+      <p class="lead">The link may be old or mistyped. Your saved gradients are safe in the studio.</p>
+      <a class="btn" href="/">Back to the studio</a>
+    </main>
+  </body>
+</html>

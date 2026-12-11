@@ -2,13 +2,14 @@
 
 ## Trạng thái (11/12/2026)
 
-- Bản 1.0 đã xong và nằm trên `main`: 34 kiểu trong 4 nhóm (Soft, Lines, Shapes, Scenes), Gallery 24 mẫu, Palettes 12 bộ, Saved, What's new, xuất PNG (tới 5K), copy ảnh 1920×1080 vào clipboard (dán vào Figma, Notion), CSS, video (WebM, MP4 trên Safari), link chia sẻ, sáng và tối.
+- Bản 1.0 đã xong và nằm trên `main`: 34 kiểu trong 4 nhóm (Soft, Lines, Shapes, Scenes), Gallery 24 mẫu, Palettes 12 bộ, Saved, What's new, xuất PNG (tới 5K), copy ảnh vào clipboard (3 cỡ, phím tắt Cmd/Ctrl+C ở Studio khi không chọn chữ; không dùng Cmd/Ctrl+Shift+C vì trùng phím mở DevTools), CSS, video (WebM, MP4 trên Safari), link chia sẻ, sáng và tối.
 - Miễn phí hoàn toàn, giấy phép MIT. Không còn gói Pro.
 - CI: job `check` (lint, typecheck, build) và job `e2e` (Playwright: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi ở 5 trang, 375px và 1280px, sáng và tối).
 - Video WebM có thời lượng đúng (trước đây trình phát báo không rõ, không tua được).
 - **Host: Vercel** (project `gradient-studio` trong hoanghuilinh's projects). Mỗi push lên `main` tự deploy production, mỗi PR có bản preview. Hobby chỉ deploy commit do Linh làm tác giả: luôn commit bằng email noreply của Linh.
 - Vercel Web Analytics: mã đã gắn (chỉ chạy khi build trên Vercel). Gói Hobby chỉ đếm lượt xem trang; đếm sự kiện (kiểu nào được chọn, xuất định dạng nào) cần gói Pro.
 - Thẻ meta mô tả và ảnh chia sẻ (`public/og.jpg`, 1200×630, chụp từ chính renderer). Tên miền trong `og:image` lấy từ Vercel lúc build.
+- Trang 404 riêng (`public/404.html`, Vercel và Netlify tự dùng), không chạy JS của app.
 - Đã bỏ workflow GitHub Pages (đã có Vercel). `netlify.toml` giữ lại cho ai muốn tự host.
 - Repo đang **Private**.
 - Bản xem thử (artifact): https://claude.ai/artifact/6Z6fmkGazKLyJUTXm2FCVJ. Trong khung này trình duyệt chặn tải file và link `#d=…`.

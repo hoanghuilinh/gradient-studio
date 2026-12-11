@@ -50,19 +50,29 @@ test('PNG export downloads a file', async ({ page }) => {
   expect(download.suggestedFilename()).toMatch(/-1920x1080\.png$/);
 });
 
-test('copy image puts a PNG on the clipboard', async ({ page, context }) => {
+test('copy image puts a PNG on the clipboard, by menu and by shortcut', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  await page.getByRole('button', { name: /Export/ }).click();
-  await page.getByRole('menuitem', { name: /Copy image/ }).click();
-  await expect(page.locator('.toast')).toContainText('Image copied');
-  const png = await page.evaluate(async () => {
+  const clip = () => page.evaluate(async () => {
     const [item] = await navigator.clipboard.read();
-    const blob = await item.getType('image/png');
-    const bmp = await createImageBitmap(blob);
+    const bmp = await createImageBitmap(await item.getType('image/png'));
     return [bmp.width, bmp.height];
   });
-  expect(png).toEqual([1920, 1080]);
+
+  await page.getByRole('button', { name: /Export/ }).click();
+  await page.getByRole('menuitem', { name: /Wide/ }).click();
+  await expect(page.locator('.toast')).toContainText('Image copied');
+  expect(await clip()).toEqual([1920, 1080]);
+
+  // Picking a size makes it the one the shortcut copies.
+  await page.getByRole('button', { name: /Export/ }).click();
+  await page.getByRole('menuitem', { name: /Square/ }).nth(1).click();
+  await expect.poll(clip).toEqual([1080, 1080]);
+  await page.evaluate(() => navigator.clipboard.writeText('x'));
+  await expect(page.locator('.toast')).toHaveCount(0);
+  await page.locator('body').press('Control+c');
+  await expect(page.locator('.toast')).toContainText('Image copied');
+  await expect.poll(clip).toEqual([1080, 1080]);
 });
 
 test('share link round-trips the design', async ({ page, context }) => {

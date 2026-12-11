@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 
 export interface ExportSize {
@@ -17,6 +17,14 @@ export const SIZES: ExportSize[] = [
   { id: '5k', label: '5K · 5120×2880', w: 5120, h: 2880 },
 ];
 
+export const COPY_SIZES: ExportSize[] = [
+  { id: 'c-canvas', label: 'Same as canvas', w: 0, h: 0 },
+  { id: 'c-hd', label: 'Wide · 1920×1080', w: 1920, h: 1080 },
+  { id: 'c-square', label: 'Square · 1080×1080', w: 1080, h: 1080 },
+];
+
+const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘C' : 'Ctrl+C';
+
 export interface VideoSize {
   id: string;
   label: string;
@@ -34,15 +42,27 @@ export const VIDEO_SIZES: VideoSize[] = [
 interface Props {
   canVideo: boolean;
   canCopyImage: boolean;
-  onCopyImage: () => void;
+  /** The size Cmd/Ctrl+C copies; marked with the shortcut in the menu. */
+  copySize: string;
+  onCopyImage: (size: ExportSize) => void;
   onPng: (size: ExportSize) => void;
   onVideo: (size: VideoSize) => void;
   onCss: () => void;
 }
 
-export function ExportMenu({ canVideo, canCopyImage, onCopyImage, onPng, onVideo, onCss }: Props) {
+export function ExportMenu({ canVideo, canCopyImage, copySize, onCopyImage, onPng, onVideo, onCss }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [down, setDown] = useState(false);
+
+  // The menu opens upwards; on short screens it flips down so no item is cut off.
+  useLayoutEffect(() => {
+    if (!open || !menuRef.current || !ref.current) return;
+    const flip = ref.current.getBoundingClientRect().top < menuRef.current.offsetHeight + 16;
+    setDown(flip);
+    if (flip) requestAnimationFrame(() => menuRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -62,7 +82,7 @@ export function ExportMenu({ canVideo, canCopyImage, onCopyImage, onPng, onVideo
         <Icon name="download" size={16} /> Export <Icon name="chevron-down" size={14} />
       </button>
       {open && (
-        <div className="menu" role="menu">
+        <div className={down ? 'menu menu-down' : 'menu'} role="menu" ref={menuRef}>
           <div className="menu-title">Image (PNG)</div>
           {SIZES.map((s) => (
             <button key={s.id} role="menuitem" className="menu-item" onClick={() => { setOpen(false); onPng(s); }}>
@@ -71,10 +91,17 @@ export function ExportMenu({ canVideo, canCopyImage, onCopyImage, onPng, onVideo
             </button>
           ))}
           {canCopyImage && (
-            <button role="menuitem" className="menu-item" onClick={() => { setOpen(false); onCopyImage(); }}>
-              <Icon name="copy" size={16} />
-              <span>Copy image · 1920×1080</span>
-            </button>
+            <>
+              <div className="menu-sep" />
+              <div className="menu-title">Copy image, paste anywhere</div>
+              {COPY_SIZES.map((s) => (
+                <button key={s.id} role="menuitem" className="menu-item" onClick={() => { setOpen(false); onCopyImage(s); }}>
+                  <Icon name="copy" size={16} />
+                  <span>{s.label}</span>
+                  {s.id === copySize && <kbd className="kbd" aria-label={`Shortcut ${SHORTCUT}`}>{SHORTCUT}</kbd>}
+                </button>
+              ))}
+            </>
           )}
           {canVideo && (
             <>
