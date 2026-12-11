@@ -6,7 +6,8 @@
 - Miễn phí hoàn toàn, giấy phép MIT. Không còn gói Pro.
 - CI: job `check` (lint, typecheck, build) và job `e2e` (Playwright: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi ở 5 trang, 375px và 1280px, sáng và tối).
 - Video WebM có thời lượng đúng (trước đây trình phát báo không rõ, không tua được).
-- Repo đang **Private**. Workflow GitHub Pages có sẵn nhưng tự bỏ qua cho tới khi repo Public.
+- **Host: Vercel** (project `gradient-studio` trong hoanghuilinh's projects). Mỗi push lên `main` tự deploy production, mỗi PR có bản preview. Hobby chỉ deploy commit do Linh làm tác giả: luôn commit bằng email noreply của Linh.
+- Repo đang **Private**. Workflow GitHub Pages và `netlify.toml` còn giữ, sẽ bỏ khi chuyển Next.js (xem `docs/ke-hoach-seo.md`).
 - Bản xem thử (artifact): https://claude.ai/artifact/6Z6fmkGazKLyJUTXm2FCVJ. Trong khung này trình duyệt chặn tải file và link `#d=…`.
 
 ## Quyết định đã chốt
@@ -23,13 +24,15 @@
 | 11/12 | Thêm ESLint (`typescript-eslint`, `eslint-plugin-react-hooks`) | Bắt lỗi hook sớm, giống dự án Healing Icons |
 | 11/12 | Commit bằng email noreply GitHub của Linh | Gắn với tài khoản GitHub, không lộ email công việc |
 | 11/12 | Thêm `fix-webm-duration` (tải khi cần) | MediaRecorder không ghi thời lượng vào WebM; thư viện nhỏ (4 kB gzip), chỉ tải lúc xuất video |
+| 11/12 | Host trên Vercel | Linh chọn; preview cho mỗi PR |
 | 11/12 | Thêm `@playwright/test` (khoá 1.63.0) và `@axe-core/playwright` | Kiểm tra giao diện và a11y tự động trong CI thay cho chạy tay |
 
 ## Việc Linh cần làm
 
 **Nên làm sớm**
+- Xoá 2 nhánh đã merge (proxy chặn Claude xoá): `claude/a11y-quy-trinh`, `claude/kiem-tra-giao-dien` tại https://github.com/hoanghuilinh/gradient-studio/branches
+- Duyệt kế hoạch SEO: `docs/ke-hoach-seo.md` (3 câu hỏi cuối file).
 - Chuyển repo sang Public: https://github.com/hoanghuilinh/gradient-studio/settings (cuối trang, Danger Zone, Change visibility).
-- Bật Pages, Source chọn GitHub Actions: https://github.com/hoanghuilinh/gradient-studio/settings/pages
 - Bật "Automatically delete head branches": https://github.com/hoanghuilinh/gradient-studio/settings (mục Pull Requests).
 
 **Ghi nhớ**
