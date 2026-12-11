@@ -12,6 +12,8 @@ npm run dev
 
 Build bản production: `npm run build` (kết quả trong `dist/`).
 
+Các trang: `#gallery`, `#palettes`, `#saved` (Studio là trang mặc định).
+
 Thử hai trải nghiệm gói: thêm `?plan=free` hoặc `?plan=pro` vào URL.
 
 ## Thay đổi so với bản cũ
@@ -39,7 +41,8 @@ src/
   engine/css.ts       Xuất CSS (chính xác cho Linear, Radial, Conic; gần đúng cho kiểu khác)
   state/design.ts     Dữ liệu thiết kế, bản nháp, mục đã lưu, link chia sẻ
   account.ts          Gói Free/Pro (tạm lưu trong localStorage, cần nối với hệ thống tài khoản thật)
-  components/         Giao diện
+  data/gallery.ts     24 mẫu dựng sẵn cho trang Gallery
+  components/         Giao diện (Studio, Gallery, Palettes, Saved)
   sprite.ts           Icon từ bộ [HL] Icons
 ```
 
@@ -51,5 +54,5 @@ src/
 ## Việc còn lại
 
 - Nối `src/account.ts` với đăng nhập và thanh toán thật. Hiện nút "Upgrade to Pro" chỉ bật Pro trên máy.
-- Các trang Gallery, Palette, What's new chưa làm lại.
+- Trang What's new chưa làm lại.
 - Chưa có xuất video.

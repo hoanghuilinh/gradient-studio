@@ -4,6 +4,9 @@ import { AdjustPanel } from './components/AdjustPanel';
 import { ColourPanel } from './components/ColourPanel';
 import { CssDialog, ProDialog } from './components/Dialogs';
 import { ExportMenu, type ExportSize } from './components/ExportMenu';
+import { GalleryView } from './components/GalleryView';
+import { PaletteView } from './components/PaletteView';
+import type { GalleryItem } from './data/gallery';
 import { Icon } from './components/Icon';
 import { SavedView } from './components/SavedView';
 import { Stage, type StageHandle } from './components/Stage';
@@ -30,10 +33,16 @@ function initialDesign(): Design {
 }
 
 type Theme = 'light' | 'dark';
+type View = 'studio' | 'gallery' | 'palettes' | 'saved';
+const VIEWS: View[] = ['studio', 'gallery', 'palettes', 'saved'];
+const viewFromHash = (): View => {
+  const h = location.hash.replace('#', '') as View;
+  return VIEWS.includes(h) ? h : 'studio';
+};
 
 export function App() {
   const [design, setDesign] = useState<Design>(initialDesign);
-  const [view, setView] = useState<'studio' | 'saved'>('studio');
+  const [view, setView] = useState<View>(() => viewFromHash());
   const [saved, setSaved] = useState<SavedItem[]>(loadSaved);
   const [plan, setPlanState] = useState<Plan>(getPlan);
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('gs-theme') as Theme) || 'light');
@@ -48,6 +57,15 @@ export function App() {
   const locked = style.pro && !isPro;
 
   useEffect(() => { saveDraft(design); }, [design]);
+  useEffect(() => {
+    const target = view === 'studio' ? location.pathname + location.search : `#${view}`;
+    if ((view === 'studio' && location.hash) || (view !== 'studio' && location.hash !== `#${view}`)) history.pushState(null, '', target);
+  }, [view]);
+  useEffect(() => {
+    const on = () => setView(viewFromHash());
+    window.addEventListener('popstate', on);
+    return () => window.removeEventListener('popstate', on);
+  }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('gs-theme', theme);
@@ -90,6 +108,20 @@ export function App() {
     const p = PALETTES.find((x) => x.id === id)!;
     setDesign((d) => ({ ...d, ...fromPalette(p) }));
   };
+
+  const galleryDesign = useCallback((it: GalleryItem): Design => {
+    const p = PALETTES.find((x) => x.id === it.palette) ?? PALETTES[0];
+    const base = defaultDesign();
+    return {
+      ...base,
+      ...fromPalette(p),
+      style: it.style,
+      params: it.params ? { [it.style]: it.params } : {},
+      seed: it.seed ?? base.seed,
+      grain: it.grain ?? base.grain,
+      center: it.center ?? base.center,
+    };
+  }, []);
 
   /* ---------- Pro gate ---------- */
   const gate = (reason: string) => {
@@ -198,10 +230,12 @@ export function App() {
           {isPro && <span className="badge"><Icon name="crown" size={12} fill /> Pro</span>}
         </div>
         <nav className="nav" aria-label="Main">
-          <button className={view === 'studio' ? 'is-on' : ''} onClick={() => setView('studio')}>Studio</button>
-          <button className={view === 'saved' ? 'is-on' : ''} onClick={() => setView('saved')}>
-            Saved{saved.length ? <span className="count">{saved.length}</span> : null}
-          </button>
+          {VIEWS.map((v) => (
+            <button key={v} className={view === v ? 'is-on' : ''} onClick={() => setView(v)} aria-current={view === v ? 'page' : undefined}>
+              {v[0].toUpperCase() + v.slice(1)}
+              {v === 'saved' && saved.length ? <span className="count">{saved.length}</span> : null}
+            </button>
+          ))}
         </nav>
         <button
           className="icon-btn theme-btn"
@@ -212,7 +246,19 @@ export function App() {
         </button>
       </header>
 
-      {view === 'saved' ? (
+      {view === 'gallery' ? (
+        <main className="saved">
+          <GalleryView toDesign={galleryDesign} onOpen={(it) => { setDesign(galleryDesign(it)); setView('studio'); }} />
+        </main>
+      ) : view === 'palettes' ? (
+        <main className="saved">
+          <PaletteView
+            current={design.paletteName}
+            onCopy={copy}
+            onUse={(p) => { setDesign((d) => ({ ...d, ...fromPalette(p) })); setView('studio'); setToast(`${p.name} in use`); }}
+          />
+        </main>
+      ) : view === 'saved' ? (
         <main className="saved">
           <SavedView
             items={saved}
