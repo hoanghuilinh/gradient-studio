@@ -31,6 +31,8 @@
 | 11/12 | Thêm `fix-webm-duration` (tải khi cần) | MediaRecorder không ghi thời lượng vào WebM; thư viện nhỏ (4 kB gzip), chỉ tải lúc xuất video |
 | 11/12 | Host trên Vercel | Linh chọn; preview cho mỗi PR |
 | 11/12 | Thêm `@vercel/analytics` (tải khi cần, chỉ trên Vercel) | Biết lượng người dùng; không cookie nên không cần banner đồng ý |
+| 11/12 | v2: Next.js 16, Tailwind 4, shadcn (preset `b27MIq36`, Base UI, Neutral, vàng), icon HL thay Lucide | Cần trang SEO, đã ở Vercel, chung stack với Healing Icons. Xem `docs/ke-hoach-v2.md` |
+| 11/12 | v2: bố cục 3 cột, vàng chỉ cho nút chính | Chỉnh màu cần nền trung tính; chỉnh màu không phải cuộn qua 34 kiểu |
 | 11/12 | Thêm `@playwright/test` (khoá 1.63.0) và `@axe-core/playwright` | Kiểm tra giao diện và a11y tự động trong CI thay cho chạy tay |
 
 ## Việc Linh cần làm
@@ -41,7 +43,8 @@
 - Thử trên điện thoại thật theo `docs/kiem-tra-dien-thoai.md`.
 - Gửi Claude tên miền production (ví dụ `gradient-studio-xxx.vercel.app`), để Claude xin mở mạng cho đúng tên miền đó và tự kiểm tra trang thật sau mỗi lần deploy. Link preview của từng PR có khoá đăng nhập Vercel nên không dùng được.
 - Chọn tên miền riêng (nếu có) trước khi làm SEO; gắn tại https://vercel.com/hoanghuilinhs-projects/gradient-studio/settings/domains
-- Duyệt kế hoạch v2 (làm lại trên Next.js, Tailwind, shadcn; đã gộp SEO): `docs/ke-hoach-v2.md`, 5 câu hỏi cuối file.
+- Duyệt mockup v2 (để lại comment trên từng artboard): https://claude.ai/artifact/2tANU3KAued33hvJTcSjzW . Duyệt xong Claude bắt đầu bước 1 của `docs/ke-hoach-v2.md`.
+- Xem lại phần SEO tạm chốt trong `docs/ke-hoach-v2.md` (tiếng Anh, `/gradients/mesh-gradient`, tên miền Vercel).
 - Chuyển repo sang Public: https://github.com/hoanghuilinh/gradient-studio/settings (cuối trang, Danger Zone, Change visibility).
 - Bật "Automatically delete head branches": https://github.com/hoanghuilinh/gradient-studio/settings (mục Pull Requests).
 
