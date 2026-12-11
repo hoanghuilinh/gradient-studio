@@ -1,5 +1,7 @@
 # Gradient Studio
 
+Trình tạo gradient miễn phí, mã nguồn mở (MIT). 34 kiểu vẽ bằng WebGL, xuất PNG, CSS và video.
+
 Bản dựng lại toàn bộ trình tạo gradient (thay cho Gradient Builder cũ), theo phản hồi của khách hàng:
 bỏ chức năng Text và Image, làm lại cách phân loại kiểu cho dễ hiểu.
 
@@ -14,15 +16,13 @@ Build bản production: `npm run build` (kết quả trong `dist/`).
 
 Các trang: `#gallery`, `#palettes`, `#saved`, `#news` (Studio là trang mặc định).
 
-Thử hai trải nghiệm gói: thêm `?plan=free` hoặc `?plan=pro` vào URL.
-
 ## Thay đổi so với bản cũ
 
 | Bản cũ | Bản mới | Lý do |
 |---|---|---|
 | 3 tab Design / Text / Image | Một bảng duy nhất | Khách hàng không dùng Text và Image |
 | 2 tầng phân loại: Popular, Pro, Fields, Strips, Objects, Scenes, rồi mới tới kiểu | 1 tầng: lưới ảnh xem trước của từng kiểu, lọc nhanh bằng All / Soft / Lines / Shapes / Scenes | Người dùng chọn bằng mắt, không phải đoán tên nhóm |
-| "Pro" là một nhóm riêng (chỉ chứa 1 kiểu) | Pro là thuộc tính của kiểu, hiện bằng vương miện nhỏ trên ảnh | Một kiểu không thể vừa ở nhóm "Fields" vừa ở nhóm "Pro" |
+| Gói Pro khoá một số kiểu và cỡ xuất | Miễn phí toàn bộ, mã nguồn mở MIT | Dự án chuyển sang miễn phí |
 | "Popular" trùng lặp với các nhóm khác | Bỏ | Trùng lặp gây rối |
 | Tên nhóm khó hiểu (Fields, Strips, Objects, Scenes) | Soft (mềm, mờ), Lines (dải, sọc), Shapes (hình, ô), Scenes (phong cảnh) | Từ thông dụng, mô tả đúng cái nhìn thấy |
 | Thứ tự bảng không theo luồng làm việc | 3 bước đánh số: 1 Style, 2 Colours, 3 Adjust | Đi từ trên xuống là xong một gradient |
@@ -34,13 +34,12 @@ Thử hai trải nghiệm gói: thêm `?plan=free` hoặc `?plan=pro` vào URL.
 
 ```
 src/
-  data/styles.ts      34 kiểu: tên, nhóm, Pro, cách đặt màu, thanh trượt
+  data/styles.ts      34 kiểu: tên, nhóm, cách đặt màu, thanh trượt
   data/palettes.ts    12 bộ màu có sẵn kèm tên màu
   engine/shader.ts    Phần chung + một đoạn GLSL cho mỗi kiểu; mỗi kiểu dịch thành chương trình riêng khi cần. Trộn màu trong OKLab
   engine/renderer.ts  Vẽ lên canvas, xuất PNG, ảnh thu nhỏ
   engine/css.ts       Xuất CSS (chính xác cho Linear, Radial, Conic; gần đúng cho kiểu khác)
   state/design.ts     Dữ liệu thiết kế, bản nháp, mục đã lưu, link chia sẻ
-  account.ts          Gói Free/Pro (tạm lưu trong localStorage, cần nối với hệ thống tài khoản thật)
   data/gallery.ts     24 mẫu dựng sẵn cho trang Gallery
   data/changelog.ts   Nội dung trang What's new (thêm bản mới lên đầu)
   components/         Giao diện (Studio, Gallery, Palettes, Saved)
@@ -60,9 +59,14 @@ Bản build là trang tĩnh trong `dist/`, chạy được ở bất kỳ đâu,
 - **Vercel:** kết nối repo, Vercel tự nhận Vite (build `npm run build`, thư mục `dist`).
 - **Server riêng (ví dụ feralui.dev/gradients):** chạy `npm ci && npm run build` rồi chép `dist/` lên thư mục `/gradients`.
 
+- **GitHub Pages (miễn phí):** khi repo ở chế độ Public, `.github/workflows/pages.yml` tự build và đưa trang lên `https://hoanghuilinh.github.io/gradient-studio/` mỗi lần đẩy code lên `main`. Bật một lần ở Settings → Pages → Source: **GitHub Actions**. Khi repo còn Private, bước này tự bỏ qua.
+
 GitHub Actions (`.github/workflows/ci.yml`) build lại mỗi lần đẩy code, để biết sớm nếu có lỗi.
 
 ## Việc còn lại
 
-- Nối `src/account.ts` với đăng nhập và thanh toán thật. Hiện nút "Upgrade to Pro" chỉ bật Pro trên máy.
 - Video xuất ra WebM (MP4 trên Safari) bằng MediaRecorder và được ghi theo thời gian thực. File WebM từ trình duyệt không ghi thời lượng, nên vài trình phát hiện thời lượng trống; vẫn phát bình thường.
+
+## Giấy phép
+
+MIT. Xem [LICENSE](LICENSE).

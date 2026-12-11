@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getPlan, setPlan, type Plan } from './account';
 import { AdjustPanel } from './components/AdjustPanel';
 import { ColourPanel } from './components/ColourPanel';
-import { CssDialog, ProDialog } from './components/Dialogs';
+import { CssDialog } from './components/Dialogs';
 import { ExportMenu, type ExportSize, type VideoSize } from './components/ExportMenu';
 import { GalleryView } from './components/GalleryView';
 import { PaletteView } from './components/PaletteView';
@@ -20,8 +19,6 @@ import {
   addColour, decodeShare, defaultDesign, encodeShare, fromPalette, loadDraft, loadSaved, paramsOf,
   removeColour, resetLayout, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
 } from './state/design';
-
-const FREE_SAVE_LIMIT = 6;
 
 function initialDesign(): Design {
   const m = location.hash.match(/^#d=(.+)$/);
@@ -46,17 +43,13 @@ export function App() {
   const [design, setDesign] = useState<Design>(initialDesign);
   const [view, setView] = useState<View>(() => viewFromHash());
   const [saved, setSaved] = useState<SavedItem[]>(loadSaved);
-  const [plan, setPlanState] = useState<Plan>(getPlan);
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('gs-theme') as Theme) || 'light');
-  const [proReason, setProReason] = useState<string | null>(null);
   const [css, setCss] = useState<{ css: string; exact: boolean } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const stageRef = useRef<StageHandle>(null);
 
-  const isPro = plan === 'pro';
   const style = styleById(design.style);
-  const locked = style.pro && !isPro;
 
   useEffect(() => { saveDraft(design); }, [design]);
   useEffect(() => {
@@ -125,22 +118,10 @@ export function App() {
     };
   }, []);
 
-  /* ---------- Pro gate ---------- */
-  const gate = (reason: string) => {
-    if (!locked) return true;
-    setProReason(reason);
-    return false;
-  };
-
   /* ---------- actions ---------- */
   const title = `${design.paletteName === 'Custom' ? 'Custom colours' : design.paletteName}`;
 
   const exportPng = async (size: ExportSize) => {
-    if (!gate(`${style.name} is a Pro style. Upgrade to export it.`)) return;
-    if (size.pro && !isPro) {
-      setProReason('Exports larger than 2048 pixels are part of Pro.');
-      return;
-    }
     const stage = stageRef.current;
     let { w, h } = size;
     if (!w) {
@@ -175,11 +156,6 @@ export function App() {
 
   const exportVideo = async (size: VideoSize) => {
     if (busy) return;
-    if (!gate(`${style.name} is a Pro style. Upgrade to export it.`)) return;
-    if (size.pro && !isPro) {
-      setProReason('1080p and phone-sized videos are part of Pro.');
-      return;
-    }
     setBusy('Recording video… 0%');
     try {
       const { blob, ext } = await renderVideo({ ...design, motion: true }, size.w, size.h, size.seconds, stageRef.current?.time() ?? 0,
@@ -194,7 +170,6 @@ export function App() {
   };
 
   const showCss = () => {
-    if (!gate(`${style.name} is a Pro style. Upgrade to copy its CSS.`)) return;
     setCss(toCss(design, stageRef.current?.aspect() ?? 16 / 10));
   };
 
@@ -208,11 +183,6 @@ export function App() {
   };
 
   const save = () => {
-    if (!gate(`${style.name} is a Pro style. Upgrade to save it.`)) return;
-    if (!isPro && saved.length >= FREE_SAVE_LIMIT) {
-      setProReason(`The free plan keeps ${FREE_SAVE_LIMIT} saved gradients. Delete one, or upgrade for unlimited saves.`);
-      return;
-    }
     let thumb = '';
     try { thumb = renderThumb(design, 480, 300); } catch { /* no WebGL */ }
     const item: SavedItem = { id: crypto.randomUUID(), name: `${title} · ${style.name}`, design, thumb, savedAt: Date.now() };
@@ -223,7 +193,6 @@ export function App() {
   };
 
   const share = () => {
-    if (!gate(`${style.name} is a Pro style. Upgrade to share it.`)) return;
     const url = `${location.origin}${location.pathname}#d=${encodeShare(design)}`;
     copy(url, 'Link copied');
   };
@@ -233,13 +202,6 @@ export function App() {
     if (!el) return;
     if (document.fullscreenElement) document.exitFullscreen();
     else el.requestFullscreen?.().catch(() => setToast('Full screen is not available here'));
-  };
-
-  const upgrade = () => {
-    setPlan('pro');
-    setPlanState('pro');
-    setProReason(null);
-    setToast('Pro unlocked');
   };
 
   /* ---------- page tint follows the gradient ---------- */
@@ -257,7 +219,6 @@ export function App() {
       <header className="top">
         <div className="brand">
           <h1>Gradient Studio</h1>
-          {isPro && <span className="badge"><Icon name="crown" size={12} fill /> Pro</span>}
         </div>
         <nav className="nav" aria-label="Main">
           {VIEWS.map((v) => (
@@ -350,7 +311,6 @@ export function App() {
               <div className="bar-title">
                 <strong>{title}</strong>
                 <span>{style.name}</span>
-                {locked && <span className="pro-note"><Icon name="crown" size={12} fill /> Pro style, preview only</span>}
               </div>
               <div className="bar-actions">
                 <button className="icon-btn" onClick={preview} aria-label="Full screen preview" title="Full screen preview">
@@ -358,14 +318,13 @@ export function App() {
                 </button>
                 <button className="btn" onClick={save}><Icon name="bookmark" size={16} /> Save</button>
                 <button className="btn" onClick={share}><Icon name="link" size={16} /> Share</button>
-                <ExportMenu isPro={isPro} canVideo={!!videoFormat()} onPng={exportPng} onVideo={exportVideo} onCss={showCss} />
+                <ExportMenu canVideo={!!videoFormat()} onPng={exportPng} onVideo={exportVideo} onCss={showCss} />
               </div>
             </div>
           </section>
         </main>
       )}
 
-      {proReason && <ProDialog reason={proReason} onClose={() => setProReason(null)} onUpgrade={upgrade} />}
       {css && <CssDialog css={css.css} exact={css.exact} onClose={() => setCss(null)} onCopy={() => copy(css.css, 'CSS copied')} />}
       {(toast || busy) && <div className="toast" role="status">{busy ?? toast}</div>}
     </div>

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { FAMILIES, STYLES, type Family, type StyleDef, type StyleId } from '../data/styles';
-import { Icon } from './Icon';
 
 interface Props {
   value: StyleId;
@@ -25,11 +24,6 @@ export function StylePicker({ value, thumbs, onPick }: Props) {
     >
       <span className="style-thumb">
         {thumbs[s.id] ? <img src={thumbs[s.id]} alt="" draggable={false} /> : null}
-        {s.pro && (
-          <span className="pro-mark" aria-label="Pro">
-            <Icon name="crown" size={12} fill />
-          </span>
-        )}
       </span>
       <span className="style-name">{s.name}</span>
     </button>

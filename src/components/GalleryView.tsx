@@ -3,7 +3,6 @@ import { GALLERY, type GalleryItem } from '../data/gallery';
 import { FAMILIES, styleById, type Family } from '../data/styles';
 import { renderThumb } from '../engine/renderer';
 import type { Design } from '../state/design';
-import { Icon } from './Icon';
 
 interface Props {
   toDesign: (item: GalleryItem) => Design;
@@ -56,7 +55,6 @@ export function GalleryView({ toDesign, onOpen }: Props) {
             <button className="g-card" key={it.id} onClick={() => onOpen(it)}>
               <span className="g-thumb">
                 {thumbs[it.id] && <img src={thumbs[it.id]} alt="" />}
-                {st.pro && <span className="pro-mark"><Icon name="crown" size={12} fill /></span>}
                 <span className="g-open">Open in studio</span>
               </span>
               <span className="g-meta">

@@ -22,25 +22,6 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
   );
 }
 
-export function ProDialog({ reason, onClose, onUpgrade }: { reason: string; onClose: () => void; onUpgrade: () => void }) {
-  return (
-    <Dialog title="Unlock Pro" onClose={onClose}>
-      <p className="dialog-lead">{reason}</p>
-      <ul className="pro-list">
-        <li><Icon name="check" size={16} /> All 34 styles, including Aurora, Silk, Melt, Kasane and Rang</li>
-        <li><Icon name="check" size={16} /> 4K and 5K exports</li>
-        <li><Icon name="check" size={16} /> Unlimited saved gradients</li>
-      </ul>
-      <div className="dialog-actions">
-        <button className="btn" onClick={onClose}>Not now</button>
-        <button className="btn btn-primary" onClick={onUpgrade}>
-          <Icon name="crown" size={16} fill /> Upgrade to Pro
-        </button>
-      </div>
-    </Dialog>
-  );
-}
-
 export function CssDialog({ css, exact, onClose, onCopy }: { css: string; exact: boolean; onClose: () => void; onCopy: () => void }) {
   return (
     <Dialog title="CSS code" onClose={onClose}>
