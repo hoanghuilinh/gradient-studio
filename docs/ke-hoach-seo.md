@@ -1,6 +1,6 @@
 # Kế hoạch: trang SEO cho từng kiểu, chuyển sang Next.js
 
-Trạng thái: **chờ Linh duyệt**. Chưa code.
+Trạng thái: **chờ Linh duyệt**, đã gộp vào `docs/ke-hoach-v2.md`. Chưa code.
 
 ## Mục tiêu
 
