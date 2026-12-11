@@ -1,0 +1,152 @@
+import { PALETTES, type Palette } from '../data/palettes';
+import { defaultParams, type StyleId, STYLES } from '../data/styles';
+import { randomHex } from '../engine/color';
+
+export const MAX_COLOURS = 6;
+export const MIN_COLOURS = 2;
+
+export interface Colour {
+  hex: string;
+  /** Ring position on the canvas, 0..1, y grows downwards. */
+  x: number;
+  y: number;
+  /** Position on the ramp bar, 0..1. */
+  stop: number;
+}
+
+export interface Design {
+  style: StyleId;
+  colours: Colour[];
+  /** Slider values per style, each 0..1. Kept per style so switching back keeps your tweaks. */
+  params: Partial<Record<StyleId, number[]>>;
+  grain: number; // 0..1
+  motion: boolean;
+  speed: number; // 0..1
+  seed: number;
+  paletteName: string; // name of the preset the colours came from, or "Custom"
+}
+
+const SPOTS: [number, number][] = [
+  [0.22, 0.2], [0.8, 0.28], [0.3, 0.78], [0.78, 0.8], [0.52, 0.5], [0.12, 0.5],
+];
+
+export const evenStops = (n: number) => Array.from({ length: n }, (_, i) => (n === 1 ? 0 : i / (n - 1)));
+
+export function coloursFromHex(hexes: string[]): Colour[] {
+  const stops = evenStops(hexes.length);
+  return hexes.map((hex, i) => ({ hex, x: SPOTS[i % 6][0], y: SPOTS[i % 6][1], stop: stops[i] }));
+}
+
+export function fromPalette(p: Palette): Pick<Design, 'colours' | 'paletteName'> {
+  return { colours: coloursFromHex(p.colours.map((c) => c.hex)), paletteName: p.name };
+}
+
+export function defaultDesign(): Design {
+  return {
+    style: 'flow',
+    ...fromPalette(PALETTES[0]),
+    params: {},
+    grain: 0.15,
+    motion: false,
+    speed: 0.35,
+    seed: 0.37,
+  };
+}
+
+export const paramsOf = (d: Design) => d.params[d.style] ?? defaultParams(d.style);
+
+/** New ring positions, stop order and noise seed, same colours. */
+export function shuffle(d: Design): Design {
+  const r = () => 0.1 + Math.random() * 0.8;
+  const order = d.colours.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const stops = evenStops(d.colours.length);
+  return {
+    ...d,
+    seed: Math.random(),
+    colours: d.colours.map((c, i) => ({ ...c, x: r(), y: r(), stop: stops[order[i]] })),
+  };
+}
+
+/** Rings and stops back to their tidy defaults, sliders back to the style defaults. */
+export function resetLayout(d: Design): Design {
+  const fresh = coloursFromHex(d.colours.map((c) => c.hex));
+  return { ...d, colours: fresh, params: { ...d.params, [d.style]: undefined } };
+}
+
+export function addColour(d: Design): Design {
+  if (d.colours.length >= MAX_COLOURS) return d;
+  const n = d.colours.length;
+  const colours = [...d.colours, { hex: randomHex(), x: SPOTS[n][0], y: SPOTS[n][1], stop: 1 }];
+  // Respace stops so the new colour gets room at the end.
+  const stops = evenStops(colours.length);
+  const sorted = colours.map((c, i) => ({ c, i })).sort((a, b) => a.c.stop - b.c.stop || a.i - b.i);
+  sorted.forEach(({ i }, k) => (colours[i] = { ...colours[i], stop: stops[k] }));
+  return { ...d, colours, paletteName: 'Custom' };
+}
+
+export function removeColour(d: Design, index: number): Design {
+  if (d.colours.length <= MIN_COLOURS) return d;
+  return { ...d, colours: d.colours.filter((_, i) => i !== index), paletteName: 'Custom' };
+}
+
+/* ---------- persistence ---------- */
+
+const DRAFT_KEY = 'gs-draft-v1';
+const SAVED_KEY = 'gs-saved-v1';
+
+const isDesign = (v: unknown): v is Design => {
+  const d = v as Design;
+  return !!d && typeof d === 'object' && STYLES.some((s) => s.id === d.style) && Array.isArray(d.colours)
+    && d.colours.length >= MIN_COLOURS && d.colours.every((c) => typeof c.hex === 'string');
+};
+
+export function loadDraft(): Design | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null');
+    return isDesign(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveDraft(d: Design) {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch { /* storage full or blocked */ }
+}
+
+export interface SavedItem {
+  id: string;
+  name: string;
+  design: Design;
+  thumb: string; // data URL
+  savedAt: number;
+}
+
+export function loadSaved(): SavedItem[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(SAVED_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((s) => isDesign(s?.design)) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function storeSaved(items: SavedItem[]) {
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(items)); } catch { /* ignore */ }
+}
+
+/* ---------- share links ---------- */
+
+export function encodeShare(d: Design): string {
+  const json = JSON.stringify(d);
+  return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function decodeShare(s: string): Design | null {
+  try {
+    const b64 = s.replace(/-/g, '+').replace(/_/g, '/');
+    const v = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    return isDesign(v) ? v : null;
+  } catch {
+    return null;
+  }
+}

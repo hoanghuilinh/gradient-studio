@@ -1,0 +1,67 @@
+import { useEffect, useRef, useState } from 'react';
+import { Icon } from './Icon';
+
+export interface ExportSize {
+  id: string;
+  label: string;
+  w: number;
+  h: number;
+  pro?: boolean;
+}
+
+export const SIZES: ExportSize[] = [
+  { id: 'canvas', label: 'Same as canvas', w: 0, h: 0 },
+  { id: 'hd', label: 'Desktop · 1920×1080', w: 1920, h: 1080 },
+  { id: 'phone', label: 'Phone · 1179×2556', w: 1179, h: 2556 },
+  { id: 'square', label: 'Square · 2048×2048', w: 2048, h: 2048 },
+  { id: '4k', label: '4K · 3840×2160', w: 3840, h: 2160, pro: true },
+  { id: '5k', label: '5K · 5120×2880', w: 5120, h: 2880, pro: true },
+];
+
+interface Props {
+  isPro: boolean;
+  onPng: (size: ExportSize) => void;
+  onCss: () => void;
+}
+
+export function ExportMenu({ isPro, onPng, onCss }: Props) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+
+  return (
+    <div className="menu-wrap" ref={ref}>
+      <button className="btn btn-primary" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu">
+        <Icon name="download" size={16} /> Export <Icon name="chevron-down" size={14} />
+      </button>
+      {open && (
+        <div className="menu" role="menu">
+          <div className="menu-title">Image (PNG)</div>
+          {SIZES.map((s) => (
+            <button key={s.id} role="menuitem" className="menu-item" onClick={() => { setOpen(false); onPng(s); }}>
+              <Icon name="image" size={16} />
+              <span>{s.label}</span>
+              {s.pro && !isPro && <span className="pro-mark is-inline"><Icon name="crown" size={12} fill /></span>}
+            </button>
+          ))}
+          <div className="menu-sep" />
+          <button role="menuitem" className="menu-item" onClick={() => { setOpen(false); onCss(); }}>
+            <Icon name="code" size={16} />
+            <span>CSS code</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
