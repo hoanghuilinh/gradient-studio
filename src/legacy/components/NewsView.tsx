@@ -1,4 +1,4 @@
-import { CHANGELOG } from '../data/changelog';
+import { CHANGELOG } from '@/data/changelog';
 
 const LABEL = { new: 'New', improved: 'Improved', removed: 'Removed' } as const;
 
@@ -7,7 +7,7 @@ export function NewsView() {
     <div className="page news">
       <div className="page-head">
         <div>
-          <h2>What's new</h2>
+          <h2>What&apos;s new</h2>
           <p>Changes to Gradient Studio, newest first.</p>
         </div>
       </div>

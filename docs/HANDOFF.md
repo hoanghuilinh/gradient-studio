@@ -2,6 +2,10 @@
 
 ## Trạng thái (11/12/2026)
 
+**v2, bước 1 xong (nhánh `claude/v2`, chưa lên `main`):** Next.js 16, React 19, Tailwind 4, shadcn preset `b27MIq36` đã dựng. Giao diện 1.0 chạy nguyên trong Next (`src/legacy/`, chỉ render ở trình duyệt). e2e Chromium 12/12 trên bản Next. Trang 404 viết lại bằng Tailwind. `lucide-react` bị CI chặn. `vercel.json` ép Vercel build theo Next.js. Mockup v2 (có bảng chọn màu chạy thật, Gallery, trang SEO): https://claude.ai/artifact/2tANU3KAued33hvJTcSjzW
+**Tiếp theo:** bước 2 (Studio bố cục 3 cột theo mockup).
+
+
 - Bản 1.0 đã xong và nằm trên `main`: 34 kiểu trong 4 nhóm (Soft, Lines, Shapes, Scenes), Gallery 24 mẫu, Palettes 12 bộ, Saved, What's new, xuất PNG (tới 5K), copy ảnh vào clipboard (3 cỡ, phím tắt Cmd/Ctrl+C ở Studio khi không chọn chữ; không dùng Cmd/Ctrl+Shift+C vì trùng phím mở DevTools), CSS, video (WebM, MP4 trên Safari), link chia sẻ, sáng và tối.
 - Miễn phí hoàn toàn, giấy phép MIT. Không còn gói Pro.
 - Undo/Redo (nút ở mục Colours, Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z hoặc Ctrl+Y), gom thao tác kéo liên tục thành một bước. Bảng phím tắt: bấm `?` hoặc nút bàn phím.
@@ -10,7 +14,7 @@
 - **Host: Vercel** (project `gradient-studio` trong hoanghuilinh's projects). Mỗi push lên `main` tự deploy production, mỗi PR có bản preview. Hobby chỉ deploy commit do Linh làm tác giả: luôn commit bằng email noreply của Linh.
 - Vercel Web Analytics: mã đã gắn (chỉ chạy khi build trên Vercel). Gói Hobby chỉ đếm lượt xem trang; đếm sự kiện (kiểu nào được chọn, xuất định dạng nào) cần gói Pro.
 - Thẻ meta mô tả và ảnh chia sẻ (`public/og.jpg`, 1200×630, chụp từ chính renderer). Tên miền trong `og:image` lấy từ Vercel lúc build.
-- Trang 404 riêng (`public/404.html`, Vercel và Netlify tự dùng), không chạy JS của app.
+- Trang 404 riêng (`src/app/not-found.tsx`, Tailwind).
 - Đã bỏ workflow GitHub Pages (đã có Vercel). `netlify.toml` giữ lại cho ai muốn tự host.
 - Repo đang **Private**.
 - Bản xem thử (artifact): https://claude.ai/artifact/6Z6fmkGazKLyJUTXm2FCVJ. Trong khung này trình duyệt chặn tải file và link `#d=…`.
@@ -21,7 +25,7 @@
 |---|---|---|
 | 11/12 | Bỏ tab Text và Image | Khách hàng không dùng |
 | 11/12 | Phân loại 1 tầng, 4 nhóm Soft / Lines / Shapes / Scenes, lưới ảnh xem trước | Bản cũ 2 tầng chồng chéo, khó hiểu |
-| 11/12 | Vite + React, không Next.js | App chạy hoàn toàn ở trình duyệt (WebGL), không cần SSR hay route phía server |
+| 11/12 | ~~Vite + React, không Next.js~~ (đã thay bằng v2) | Lúc 1.0 app chạy hoàn toàn ở trình duyệt, không cần SSR |
 | 11/12 | CSS thuần với biến, không Tailwind / shadcn | Ít component, giao diện riêng; xem lại nếu chuyển stack |
 | 11/12 | Mỗi kiểu một chương trình shader, dịch khi cần | 34 nhánh trong một shader nặng trên điện thoại |
 | 11/12 | Trộn màu trong OKLab | Màu giữa sáng, không xám đục |

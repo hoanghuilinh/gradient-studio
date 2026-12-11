@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Build bản production: `npm run build` (kết quả trong `dist/`).
+Build bản production: `npm run build`, chạy thử bản build: `npm start`.
 
 Kiểm tra tự động (Playwright, chạy trên bản build): `npm run build && npm run test:e2e`. Lần đầu trên máy mới cần `npx playwright install chromium`.
 
@@ -55,14 +55,14 @@ src/
 
 ## Đưa lên hosting
 
-Bản build là trang tĩnh trong `dist/`, chạy được ở bất kỳ đâu, kể cả thư mục con (đường dẫn tương đối).
+Từ v2 app chạy trên Next.js.
 
-Bản chính thức chạy trên **Vercel**: mỗi lần đẩy lên `main` tự deploy, mỗi PR có bản preview. Vercel tự nhận Vite (build `npm run build`, thư mục `dist`), tự điền tên miền vào thẻ ảnh chia sẻ (`og:image`) và bật đếm lượt xem (Vercel Web Analytics, không cookie).
+Bản chính thức chạy trên **Vercel**: mỗi lần đẩy lên `main` tự deploy, mỗi PR có bản preview. Vercel tự nhận Next.js (`vercel.json` ghi rõ), tự điền tên miền vào thẻ ảnh chia sẻ (`og:image`) và bật đếm lượt xem (Vercel Web Analytics, không cookie).
 
 Muốn tự host ở nơi khác:
 
-- **Netlify:** kết nối repo, Netlify tự đọc `netlify.toml`.
-- **Server riêng (ví dụ feralui.dev/gradients):** chạy `npm ci && npm run build` rồi chép `dist/` lên thư mục `/gradients`.
+- **Netlify:** kết nối repo, Netlify tự nhận Next.js.
+- **Server riêng:** `npm ci && npm run build && npm start` (Node 20 trở lên). Đặt trong thư mục con như `feralui.dev/gradients` cần thêm `basePath` vào `next.config.ts`.
 
 Ngoài Vercel, đặt biến `SITE_URL` (ví dụ `SITE_URL=https://example.com npm run build`) để ảnh xem trước khi chia sẻ link có đường dẫn đầy đủ.
 

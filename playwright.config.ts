@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Runs against the production build (`npm run build` first). WebGL uses
+// Runs against the production build (`npm run build` first, then `next start`). WebGL uses
 // SwiftShader so the tests also work on CI machines without a GPU.
 export default defineConfig({
   testDir: 'e2e',
@@ -20,7 +20,7 @@ export default defineConfig({
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /a11y/ },
   ],
   webServer: {
-    command: 'npx vite preview --port 4173 --strictPort',
+    command: 'npx next start -p 4173',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
   },

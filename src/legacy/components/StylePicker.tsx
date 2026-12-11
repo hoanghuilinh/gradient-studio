@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FAMILIES, STYLES, type Family, type StyleDef, type StyleId } from '../data/styles';
+import { FAMILIES, STYLES, type Family, type StyleDef, type StyleId } from '@/data/styles';
 
 interface Props {
   value: StyleId;

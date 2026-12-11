@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { PALETTES, type Palette } from '../data/palettes';
-import { wantsLightText } from '../engine/color';
+import { PALETTES, type Palette } from '@/data/palettes';
+import { wantsLightText } from '@/engine/color';
 import { Icon } from './Icon';
 
 interface Props {

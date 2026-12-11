@@ -29,6 +29,7 @@ test('undo and redo, by button and by keyboard', async ({ page }) => {
 
 test('? opens the keyboard shortcuts', async ({ page }) => {
   await page.goto('/');
+  await page.locator('.bar-title').waitFor();
   await page.locator('body').press('?');
   const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
   await expect(dialog).toContainText('Undo');
