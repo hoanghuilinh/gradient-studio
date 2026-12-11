@@ -104,6 +104,14 @@ h1, h2, h3 { margin: 0; }
   display: inline-grid; place-items: center;
   border: 1px solid var(--line); background: var(--surface-solid);
 }
+.icon-btn.sm { width: 30px; height: 30px; border-color: transparent; background: none; }
+.icon-btn:disabled { opacity: 0.35; cursor: default; }
+.icon-btn:disabled:hover { border-color: transparent; }
+.keys { margin: 0; display: grid; gap: 10px; }
+.keys div { display: flex; align-items: center; gap: 12px; }
+.keys dt { flex: none; width: 120px; }
+.keys dd { margin: 0; color: var(--muted); }
+.keys .kbd { margin: 0; font-size: 12px; }
 .icon-btn:hover { border-color: color-mix(in oklab, var(--text) 25%, transparent); }
 .text-btn {
   border: 0; background: none; padding: 4px 8px; border-radius: 8px;
@@ -295,7 +303,7 @@ h1, h2, h3 { margin: 0; }
 .kbd { margin-left: auto; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 500; line-height: 1.5; }
 /* Opens below the button when there is no room above; the page scrolls to show it. */
 .menu-down { bottom: auto; top: calc(100% + 8px); }
-@media (hover: none) { .kbd { display: none; } }
+@media (hover: none) { .kbd, .keys-btn { display: none; } }
 .menu-sep { height: 1px; background: var(--line); margin: 6px 4px; }
 
 /* dialogs */

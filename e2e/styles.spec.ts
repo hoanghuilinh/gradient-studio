@@ -50,7 +50,8 @@ test('PNG export downloads a file', async ({ page }) => {
   expect(download.suggestedFilename()).toMatch(/-1920x1080\.png$/);
 });
 
-test('copy image puts a PNG on the clipboard, by menu and by shortcut', async ({ page, context }) => {
+test('copy image puts a PNG on the clipboard, by menu and by shortcut', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit', 'WebKit does not let tests read the clipboard');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
   const clip = () => page.evaluate(async () => {
@@ -75,7 +76,8 @@ test('copy image puts a PNG on the clipboard, by menu and by shortcut', async ({
   await expect.poll(clip).toEqual([1080, 1080]);
 });
 
-test('share link round-trips the design', async ({ page, context }) => {
+test('share link round-trips the design', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit', 'WebKit does not let tests read the clipboard');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
   await page.locator('.style-card', { hasText: 'Mist' }).click();
