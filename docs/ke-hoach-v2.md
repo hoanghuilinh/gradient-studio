@@ -1,6 +1,10 @@
 # Kế hoạch v2: rà soát UX/UI và làm lại trên Next.js, Tailwind, shadcn
 
-Trạng thái: **chờ Linh duyệt**. Chưa code. Gộp luôn `docs/ke-hoach-seo.md`.
+Trạng thái: **đã duyệt hướng đi (11/12)**, chờ Linh duyệt mockup rồi mới code. Gộp luôn `docs/ke-hoach-seo.md`.
+
+Mockup (desktop và điện thoại, sáng và tối, hộp Export): https://claude.ai/artifact/2tANU3KAued33hvJTcSjzW
+
+Đã chốt theo đề xuất: đổi sang Next.js 16, Tailwind 4, shadcn (preset `b27MIq36`, icon HL); vàng chỉ cho nút chính và công tắc bật; bố cục 3 cột; làm mockup trước. SEO tạm chốt (Linh đổi được trước bước 5): trang tiếng Anh, đường dẫn `/gradients/mesh-gradient`, chạy ở gốc tên miền (không `basePath`), dùng tên miền Vercel cho tới khi có tên miền riêng.
 
 ## 1. Trả lời nhanh
 
