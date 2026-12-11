@@ -3,7 +3,7 @@ import { getPlan, setPlan, type Plan } from './account';
 import { AdjustPanel } from './components/AdjustPanel';
 import { ColourPanel } from './components/ColourPanel';
 import { CssDialog, ProDialog } from './components/Dialogs';
-import { ExportMenu, type ExportSize } from './components/ExportMenu';
+import { ExportMenu, type ExportSize, type VideoSize } from './components/ExportMenu';
 import { GalleryView } from './components/GalleryView';
 import { PaletteView } from './components/PaletteView';
 import type { GalleryItem } from './data/gallery';
@@ -14,7 +14,7 @@ import { StylePicker } from './components/StylePicker';
 import { PALETTES } from './data/palettes';
 import { STYLES, defaultParams, styleById, type StyleId } from './data/styles';
 import { toCss } from './engine/css';
-import { renderThumb, renderToBlob } from './engine/renderer';
+import { renderThumb, renderToBlob, renderVideo, videoFormat } from './engine/renderer';
 import {
   addColour, decodeShare, defaultDesign, encodeShare, fromPalette, loadDraft, loadSaved, paramsOf,
   removeColour, resetLayout, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
@@ -49,7 +49,7 @@ export function App() {
   const [proReason, setProReason] = useState<string | null>(null);
   const [css, setCss] = useState<{ css: string; exact: boolean } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
   const stageRef = useRef<StageHandle>(null);
 
   const isPro = plan === 'pro';
@@ -147,7 +147,7 @@ export function App() {
       w = Math.round((el?.clientWidth ?? 1600) * dpr);
       h = Math.round((el?.clientHeight ?? 1000) * dpr);
     }
-    setBusy(true);
+    setBusy('Rendering…');
     try {
       const blob = await renderToBlob(design, w, h, stage?.time() ?? 0);
       const a = document.createElement('a');
@@ -159,7 +159,35 @@ export function App() {
     } catch (e) {
       setToast(`Export failed: ${(e as Error).message}`);
     } finally {
-      setBusy(false);
+      setBusy(null);
+    }
+  };
+
+  const download = (blob: Blob, name: string) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  const exportVideo = async (size: VideoSize) => {
+    if (busy) return;
+    if (!gate(`${style.name} is a Pro style. Upgrade to export it.`)) return;
+    if (size.pro && !isPro) {
+      setProReason('1080p and phone-sized videos are part of Pro.');
+      return;
+    }
+    setBusy('Recording video… 0%');
+    try {
+      const { blob, ext } = await renderVideo({ ...design, motion: true }, size.w, size.h, size.seconds, stageRef.current?.time() ?? 0,
+        (f) => setBusy(`Recording video… ${Math.round(f * 100)}%`));
+      download(blob, `${title.toLowerCase().replace(/\s+/g, '-')}-${design.style}-${size.w}x${size.h}.${ext}`);
+      setToast('Video downloaded');
+    } catch (e) {
+      setToast(`Video failed: ${(e as Error).message}`);
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -324,7 +352,7 @@ export function App() {
                 </button>
                 <button className="btn" onClick={save}><Icon name="bookmark" size={16} /> Save</button>
                 <button className="btn" onClick={share}><Icon name="link" size={16} /> Share</button>
-                <ExportMenu isPro={isPro} onPng={exportPng} onCss={showCss} />
+                <ExportMenu isPro={isPro} canVideo={!!videoFormat()} onPng={exportPng} onVideo={exportVideo} onCss={showCss} />
               </div>
             </div>
           </section>
@@ -333,7 +361,7 @@ export function App() {
 
       {proReason && <ProDialog reason={proReason} onClose={() => setProReason(null)} onUpgrade={upgrade} />}
       {css && <CssDialog css={css.css} exact={css.exact} onClose={() => setCss(null)} onCopy={() => copy(css.css, 'CSS copied')} />}
-      {(toast || busy) && <div className="toast" role="status">{busy ? 'Rendering…' : toast}</div>}
+      {(toast || busy) && <div className="toast" role="status">{busy ?? toast}</div>}
     </div>
   );
 }

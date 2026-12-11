@@ -2,7 +2,7 @@
 export type IconName =
   | 'sun' | 'moon' | 'shuffle' | 'undo-2' | 'bookmark' | 'share-up-right' | 'download' | 'expand'
   | 'crown' | 'media-play' | 'media-pause' | 'plus' | 'xmark' | 'trash' | 'copy' | 'check' | 'code'
-  | 'image' | 'chevron-down' | 'link' | 'sparkle';
+  | 'image' | 'chevron-down' | 'link' | 'sparkle' | 'video';
 
 export function Icon({ name, size = 18, fill = false }: { name: IconName; size?: number; fill?: boolean }) {
   return (

@@ -131,3 +131,55 @@ export function renderThumb(d: Design, width: number, height: number): string {
   thumbRenderer.render(d, width, height, 0);
   return thumbRenderer.canvas.toDataURL('image/png');
 }
+
+/** Best video format this browser can record: WebM where supported, MP4 on Safari. */
+export function videoFormat(): { mime: string; ext: string } | null {
+  if (typeof MediaRecorder === 'undefined') return null;
+  const options = [
+    { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+    { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+    { mime: 'video/webm', ext: 'webm' },
+    { mime: 'video/mp4', ext: 'mp4' },
+  ];
+  return options.find((o) => MediaRecorder.isTypeSupported(o.mime)) ?? null;
+}
+
+/**
+ * Records the moving gradient in real time (a 6 second clip takes 6 seconds).
+ * Motion speed follows the design's Speed slider, starting from `startTime`.
+ */
+export async function renderVideo(
+  d: Design, width: number, height: number, seconds: number, startTime: number,
+  onProgress: (fraction: number) => void,
+): Promise<{ blob: Blob; ext: string }> {
+  const fmt = videoFormat();
+  if (!fmt) throw new Error('This browser cannot record video.');
+  const canvas = document.createElement('canvas');
+  const r = new Renderer(canvas, { preserve: true });
+  const k = Math.min(1, r.maxSize / Math.max(width, height));
+  const w = Math.round(width * k / 2) * 2, h = Math.round(height * k / 2) * 2;
+  r.render(d, w, h, startTime);
+  const stream = canvas.captureStream(30);
+  const rec = new MediaRecorder(stream, { mimeType: fmt.mime, videoBitsPerSecond: Math.round(w * h * 30 * 0.12) });
+  const chunks: Blob[] = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const done = new Promise<void>((res) => (rec.onstop = () => res()));
+  const rate = 0.2 + d.speed * 2.3;
+  rec.start(250);
+  const t0 = performance.now();
+  await new Promise<void>((res) => {
+    const tick = (now: number) => {
+      const el = (now - t0) / 1000;
+      r.render(d, w, h, startTime + el * rate);
+      onProgress(Math.min(1, el / seconds));
+      if (el < seconds) requestAnimationFrame(tick);
+      else res();
+    };
+    requestAnimationFrame(tick);
+  });
+  rec.stop();
+  await done;
+  stream.getTracks().forEach((tr) => tr.stop());
+  r.dispose();
+  return { blob: new Blob(chunks, { type: fmt.mime.split(';')[0] }), ext: fmt.ext };
+}

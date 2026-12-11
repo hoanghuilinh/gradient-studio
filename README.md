@@ -55,4 +55,4 @@ src/
 
 - Nối `src/account.ts` với đăng nhập và thanh toán thật. Hiện nút "Upgrade to Pro" chỉ bật Pro trên máy.
 - Trang What's new chưa làm lại.
-- Chưa có xuất video.
+- Video xuất ra WebM (MP4 trên Safari) bằng MediaRecorder và được ghi theo thời gian thực. File WebM từ trình duyệt không ghi thời lượng, nên vài trình phát hiện thời lượng trống; vẫn phát bình thường.

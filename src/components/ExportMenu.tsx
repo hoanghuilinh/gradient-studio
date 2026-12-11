@@ -18,13 +18,30 @@ export const SIZES: ExportSize[] = [
   { id: '5k', label: '5K · 5120×2880', w: 5120, h: 2880, pro: true },
 ];
 
+export interface VideoSize {
+  id: string;
+  label: string;
+  w: number;
+  h: number;
+  seconds: number;
+  pro?: boolean;
+}
+
+export const VIDEO_SIZES: VideoSize[] = [
+  { id: 'v720', label: '720p · 6 seconds', w: 1280, h: 720, seconds: 6 },
+  { id: 'v1080', label: '1080p · 10 seconds', w: 1920, h: 1080, seconds: 10, pro: true },
+  { id: 'vphone', label: 'Phone · 1080×1920 · 10 s', w: 1080, h: 1920, seconds: 10, pro: true },
+];
+
 interface Props {
   isPro: boolean;
+  canVideo: boolean;
   onPng: (size: ExportSize) => void;
+  onVideo: (size: VideoSize) => void;
   onCss: () => void;
 }
 
-export function ExportMenu({ isPro, onPng, onCss }: Props) {
+export function ExportMenu({ isPro, canVideo, onPng, onVideo, onCss }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -55,6 +72,19 @@ export function ExportMenu({ isPro, onPng, onCss }: Props) {
               {s.pro && !isPro && <span className="pro-mark is-inline"><Icon name="crown" size={12} fill /></span>}
             </button>
           ))}
+          {canVideo && (
+            <>
+              <div className="menu-sep" />
+              <div className="menu-title">Video, moving</div>
+              {VIDEO_SIZES.map((s) => (
+                <button key={s.id} role="menuitem" className="menu-item" onClick={() => { setOpen(false); onVideo(s); }}>
+                  <Icon name="video" size={16} />
+                  <span>{s.label}</span>
+                  {s.pro && !isPro && <span className="pro-mark is-inline"><Icon name="crown" size={12} fill /></span>}
+                </button>
+              ))}
+            </>
+          )}
           <div className="menu-sep" />
           <button role="menuitem" className="menu-item" onClick={() => { setOpen(false); onCss(); }}>
             <Icon name="code" size={16} />
