@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdjustPanel } from './components/AdjustPanel';
 import { ColourPanel } from './components/ColourPanel';
-import { CssDialog } from './components/Dialogs';
+import { CssDialog, Dialog } from './components/Dialogs';
 import { COPY_SIZES, ExportMenu, type ExportSize, type VideoSize } from './components/ExportMenu';
 import { GalleryView } from './components/GalleryView';
 import { PaletteView } from './components/PaletteView';
@@ -19,7 +19,18 @@ import {
   addColour, decodeShare, defaultDesign, encodeShare, fromPalette, loadDraft, loadSaved, paramsOf,
   removeColour, resetLayout, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
 } from './state/design';
+import { useHistory } from './state/history';
 
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const MOD = IS_MAC ? '⌘' : 'Ctrl+';
+const SHORTCUTS: [string, string][] = [
+  [`${MOD}Z`, 'Undo'],
+  [IS_MAC ? '⌘⇧Z' : 'Ctrl+Y', 'Redo'],
+  [`${MOD}C`, 'Copy the image (size last picked in Export)'],
+  ['Arrow keys', 'Nudge the focused ring or stop'],
+  ['Shift + arrow keys', 'Nudge further'],
+  ['?', 'Show these shortcuts'],
+];
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 
 function initialDesign(): Design {
@@ -50,6 +61,8 @@ export function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [copySize, setCopySize] = useState<ExportSize>(COPY_SIZES[1]);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const hist = useHistory(design, setDesign);
   const stageRef = useRef<StageHandle>(null);
 
   const style = styleById(design.style);
@@ -225,23 +238,28 @@ export function App() {
     else el.requestFullscreen?.().catch(() => setToast('Full screen is not available here'));
   };
 
-  // Cmd/Ctrl+C in the studio copies the picture when no text is selected, using the
-  // size last picked in the menu. (Cmd/Ctrl+Shift+C opens the browser's inspector.)
-  const copyRef = useRef(copyImage);
-  useEffect(() => { copyRef.current = copyImage; });
+  // Studio shortcuts. Cmd/Ctrl+C copies the picture when no text is selected, using
+  // the size last picked in the menu (Cmd/Ctrl+Shift+C opens the browser's inspector).
+  // Inside text fields and dialogs the browser's own shortcuts win.
+  const keys = useRef({ copy: copyImage, hist, copySize });
+  useEffect(() => { keys.current = { copy: copyImage, hist, copySize }; });
   useEffect(() => {
-    if (!canCopyImage || view !== 'studio') return;
+    if (view !== 'studio') return;
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'c') return;
       const t = e.target as HTMLElement | null;
       if (t?.closest('input, textarea, select, [contenteditable], .scrim')) return;
-      if (window.getSelection()?.toString()) return;
-      e.preventDefault();
-      copyRef.current(copySize);
+      const k = e.key.toLowerCase();
+      const mod = e.metaKey || e.ctrlKey;
+      const { copy, hist: h, copySize: size } = keys.current;
+      if (!mod && !e.altKey && e.key === '?') { e.preventDefault(); setKeysOpen(true); return; }
+      if (!mod || e.altKey) return;
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); h.undo(); }
+      else if ((k === 'z' && e.shiftKey) || (k === 'y' && !e.shiftKey)) { e.preventDefault(); h.redo(); }
+      else if (k === 'c' && !e.shiftKey && canCopyImage && !window.getSelection()?.toString()) { e.preventDefault(); copy(size); }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [view, copySize]);
+  }, [view]);
 
   /* ---------- page tint follows the gradient ---------- */
   const tint = useMemo(() => {
@@ -319,11 +337,17 @@ export function App() {
               <div className="section-head">
                 <h2><span className="step">2</span> Colours</h2>
                 <div className="section-actions">
+                  <button className="icon-btn sm" onClick={hist.undo} disabled={!hist.canUndo} aria-label={`Undo (${MOD}Z)`} title={`Undo (${MOD}Z)`}>
+                    <Icon name="undo" size={16} />
+                  </button>
+                  <button className="icon-btn sm" onClick={hist.redo} disabled={!hist.canRedo} aria-label={`Redo (${MOD}${IS_MAC ? '⇧Z' : 'Y'})`} title={`Redo (${MOD}${IS_MAC ? '⇧Z' : 'Y'})`}>
+                    <Icon name="redo" size={16} />
+                  </button>
                   <button className="text-btn" onClick={() => setDesign(shuffle)} title="New ring positions and colour order">
                     <Icon name="shuffle" size={14} /> Shuffle
                   </button>
                   <button className="text-btn" onClick={() => setDesign(resetLayout)} title="Tidy rings, stops and sliders">
-                    <Icon name="undo-2" size={14} /> Reset
+                    <Icon name="magic-wand" size={14} /> Reset
                   </button>
                 </div>
               </div>
@@ -352,6 +376,9 @@ export function App() {
                 <span>{style.name}</span>
               </div>
               <div className="bar-actions">
+                <button className="icon-btn keys-btn" onClick={() => setKeysOpen(true)} aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">
+                  <Icon name="keyboard" size={16} />
+                </button>
                 <button className="icon-btn" onClick={preview} aria-label="Full screen preview" title="Full screen preview">
                   <Icon name="expand" size={16} />
                 </button>
@@ -364,6 +391,15 @@ export function App() {
         </main>
       )}
 
+      {keysOpen && (
+        <Dialog title="Keyboard shortcuts" onClose={() => setKeysOpen(false)}>
+          <dl className="keys">
+            {SHORTCUTS.map(([k, what]) => (
+              <div key={k}><dt><kbd className="kbd">{k}</kbd></dt><dd>{what}</dd></div>
+            ))}
+          </dl>
+        </Dialog>
+      )}
       {css && <CssDialog css={css.css} exact={css.exact} onClose={() => setCss(null)} onCopy={() => copy(css.css, 'CSS copied')} />}
       {(toast || busy) && <div className="toast" role="status">{busy ?? toast}</div>}
     </div>
