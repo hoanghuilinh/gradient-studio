@@ -223,7 +223,7 @@ export function App() {
         <nav className="nav" aria-label="Main">
           {VIEWS.map((v) => (
             <button key={v} className={view === v ? 'is-on' : ''} onClick={() => setView(v)} aria-current={view === v ? 'page' : undefined}>
-              {VIEW_LABEL[v]}
+              {v === 'news' ? <><span className="lbl-long">{VIEW_LABEL[v]}</span><span className="lbl-short">New</span></> : VIEW_LABEL[v]}
               {v === 'saved' && saved.length ? <span className="count">{saved.length}</span> : null}
             </button>
           ))}
@@ -271,14 +271,14 @@ export function App() {
           <aside className="panel">
             <section>
               <div className="section-head">
-                <h3><span className="step">1</span> Style</h3>
+                <h2><span className="step">1</span> Style</h2>
               </div>
               <StylePicker value={design.style} thumbs={thumbs} onPick={(id) => update({ style: id })} />
             </section>
 
             <section>
               <div className="section-head">
-                <h3><span className="step">2</span> Colours</h3>
+                <h2><span className="step">2</span> Colours</h2>
                 <div className="section-actions">
                   <button className="text-btn" onClick={() => setDesign(shuffle)} title="New ring positions and colour order">
                     <Icon name="shuffle" size={14} /> Shuffle
@@ -299,7 +299,7 @@ export function App() {
 
             <section>
               <div className="section-head">
-                <h3><span className="step">3</span> Adjust</h3>
+                <h2><span className="step">3</span> Adjust</h2>
               </div>
               <AdjustPanel design={design} onParam={setParam} onChange={update} />
             </section>
