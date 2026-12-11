@@ -7,7 +7,10 @@
 - CI: job `check` (lint, typecheck, build) và job `e2e` (Playwright: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi ở 5 trang, 375px và 1280px, sáng và tối).
 - Video WebM có thời lượng đúng (trước đây trình phát báo không rõ, không tua được).
 - **Host: Vercel** (project `gradient-studio` trong hoanghuilinh's projects). Mỗi push lên `main` tự deploy production, mỗi PR có bản preview. Hobby chỉ deploy commit do Linh làm tác giả: luôn commit bằng email noreply của Linh.
-- Repo đang **Private**. Workflow GitHub Pages và `netlify.toml` còn giữ, sẽ bỏ khi chuyển Next.js (xem `docs/ke-hoach-seo.md`).
+- Vercel Web Analytics: mã đã gắn (chỉ chạy khi build trên Vercel). Gói Hobby chỉ đếm lượt xem trang; đếm sự kiện (kiểu nào được chọn, xuất định dạng nào) cần gói Pro.
+- Thẻ meta mô tả và ảnh chia sẻ (`public/og.jpg`, 1200×630, chụp từ chính renderer). Tên miền trong `og:image` lấy từ Vercel lúc build.
+- Đã bỏ workflow GitHub Pages (đã có Vercel). `netlify.toml` giữ lại cho ai muốn tự host.
+- Repo đang **Private**.
 - Bản xem thử (artifact): https://claude.ai/artifact/6Z6fmkGazKLyJUTXm2FCVJ. Trong khung này trình duyệt chặn tải file và link `#d=…`.
 
 ## Quyết định đã chốt
@@ -25,12 +28,15 @@
 | 11/12 | Commit bằng email noreply GitHub của Linh | Gắn với tài khoản GitHub, không lộ email công việc |
 | 11/12 | Thêm `fix-webm-duration` (tải khi cần) | MediaRecorder không ghi thời lượng vào WebM; thư viện nhỏ (4 kB gzip), chỉ tải lúc xuất video |
 | 11/12 | Host trên Vercel | Linh chọn; preview cho mỗi PR |
+| 11/12 | Thêm `@vercel/analytics` (tải khi cần, chỉ trên Vercel) | Biết lượng người dùng; không cookie nên không cần banner đồng ý |
 | 11/12 | Thêm `@playwright/test` (khoá 1.63.0) và `@axe-core/playwright` | Kiểm tra giao diện và a11y tự động trong CI thay cho chạy tay |
 
 ## Việc Linh cần làm
 
 **Nên làm sớm**
-- Xoá 2 nhánh đã merge (proxy chặn Claude xoá): `claude/a11y-quy-trinh`, `claude/kiem-tra-giao-dien` tại https://github.com/hoanghuilinh/gradient-studio/branches
+- Xoá các nhánh `claude/...` đã merge (proxy chặn Claude xoá; bật mục "Automatically delete head branches" bên dưới thì về sau tự xoá): https://github.com/hoanghuilinh/gradient-studio/branches
+- Bật Web Analytics: https://vercel.com/hoanghuilinhs-projects/gradient-studio/analytics (nút Enable).
+- Thử trên điện thoại thật theo `docs/kiem-tra-dien-thoai.md`.
 - Duyệt kế hoạch SEO: `docs/ke-hoach-seo.md` (3 câu hỏi cuối file).
 - Chuyển repo sang Public: https://github.com/hoanghuilinh/gradient-studio/settings (cuối trang, Danger Zone, Change visibility).
 - Bật "Automatically delete head branches": https://github.com/hoanghuilinh/gradient-studio/settings (mục Pull Requests).
