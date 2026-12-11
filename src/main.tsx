@@ -13,6 +13,9 @@ sprite.style.position = 'absolute';
 sprite.innerHTML = `<defs>${SPRITE}</defs>`;
 document.body.prepend(sprite);
 
+// Page-view counts on Vercel only (cookie-free). Other hosts never load the script.
+if (__VERCEL__) import('@vercel/analytics').then(({ inject }) => inject());
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

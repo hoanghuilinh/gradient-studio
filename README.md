@@ -57,17 +57,20 @@ src/
 
 Bản build là trang tĩnh trong `dist/`, chạy được ở bất kỳ đâu, kể cả thư mục con (đường dẫn tương đối).
 
+Bản chính thức chạy trên **Vercel**: mỗi lần đẩy lên `main` tự deploy, mỗi PR có bản preview. Vercel tự nhận Vite (build `npm run build`, thư mục `dist`), tự điền tên miền vào thẻ ảnh chia sẻ (`og:image`) và bật đếm lượt xem (Vercel Web Analytics, không cookie).
+
+Muốn tự host ở nơi khác:
+
 - **Netlify:** kết nối repo, Netlify tự đọc `netlify.toml`.
-- **Vercel:** kết nối repo, Vercel tự nhận Vite (build `npm run build`, thư mục `dist`).
 - **Server riêng (ví dụ feralui.dev/gradients):** chạy `npm ci && npm run build` rồi chép `dist/` lên thư mục `/gradients`.
 
-- **GitHub Pages (miễn phí):** khi repo ở chế độ Public, `.github/workflows/pages.yml` tự build và đưa trang lên `https://hoanghuilinh.github.io/gradient-studio/` mỗi lần đẩy code lên `main`. Bật một lần ở Settings → Pages → Source: **GitHub Actions**. Khi repo còn Private, bước này tự bỏ qua.
+Ngoài Vercel, đặt biến `SITE_URL` (ví dụ `SITE_URL=https://example.com npm run build`) để ảnh xem trước khi chia sẻ link có đường dẫn đầy đủ.
 
 GitHub Actions (`.github/workflows/ci.yml`) build lại mỗi lần đẩy code, để biết sớm nếu có lỗi.
 
 ## Việc còn lại
 
-- Video xuất ra WebM (MP4 trên Safari) bằng MediaRecorder và được ghi theo thời gian thực. File WebM từ trình duyệt không ghi thời lượng, nên vài trình phát hiện thời lượng trống; vẫn phát bình thường.
+- Video xuất ra WebM (MP4 trên Safari) bằng MediaRecorder và được ghi theo thời gian thực, nên máy yếu có thể ít khung hình hơn.
 
 ## Giấy phép
 
