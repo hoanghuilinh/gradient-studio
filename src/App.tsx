@@ -6,6 +6,7 @@ import { CssDialog, ProDialog } from './components/Dialogs';
 import { ExportMenu, type ExportSize, type VideoSize } from './components/ExportMenu';
 import { GalleryView } from './components/GalleryView';
 import { PaletteView } from './components/PaletteView';
+import { NewsView } from './components/NewsView';
 import type { GalleryItem } from './data/gallery';
 import { Icon } from './components/Icon';
 import { SavedView } from './components/SavedView';
@@ -33,8 +34,9 @@ function initialDesign(): Design {
 }
 
 type Theme = 'light' | 'dark';
-type View = 'studio' | 'gallery' | 'palettes' | 'saved';
-const VIEWS: View[] = ['studio', 'gallery', 'palettes', 'saved'];
+type View = 'studio' | 'gallery' | 'palettes' | 'saved' | 'news';
+const VIEWS: View[] = ['studio', 'gallery', 'palettes', 'saved', 'news'];
+const VIEW_LABEL: Record<View, string> = { studio: 'Studio', gallery: 'Gallery', palettes: 'Palettes', saved: 'Saved', news: "What's new" };
 const viewFromHash = (): View => {
   const h = location.hash.replace('#', '') as View;
   return VIEWS.includes(h) ? h : 'studio';
@@ -260,7 +262,7 @@ export function App() {
         <nav className="nav" aria-label="Main">
           {VIEWS.map((v) => (
             <button key={v} className={view === v ? 'is-on' : ''} onClick={() => setView(v)} aria-current={view === v ? 'page' : undefined}>
-              {v[0].toUpperCase() + v.slice(1)}
+              {VIEW_LABEL[v]}
               {v === 'saved' && saved.length ? <span className="count">{saved.length}</span> : null}
             </button>
           ))}
@@ -274,7 +276,11 @@ export function App() {
         </button>
       </header>
 
-      {view === 'gallery' ? (
+      {view === 'news' ? (
+        <main className="saved">
+          <NewsView />
+        </main>
+      ) : view === 'gallery' ? (
         <main className="saved">
           <GalleryView toDesign={galleryDesign} onOpen={(it) => { setDesign(galleryDesign(it)); setView('studio'); }} />
         </main>

@@ -12,7 +12,7 @@ npm run dev
 
 Build bản production: `npm run build` (kết quả trong `dist/`).
 
-Các trang: `#gallery`, `#palettes`, `#saved` (Studio là trang mặc định).
+Các trang: `#gallery`, `#palettes`, `#saved`, `#news` (Studio là trang mặc định).
 
 Thử hai trải nghiệm gói: thêm `?plan=free` hoặc `?plan=pro` vào URL.
 
@@ -42,6 +42,7 @@ src/
   state/design.ts     Dữ liệu thiết kế, bản nháp, mục đã lưu, link chia sẻ
   account.ts          Gói Free/Pro (tạm lưu trong localStorage, cần nối với hệ thống tài khoản thật)
   data/gallery.ts     24 mẫu dựng sẵn cho trang Gallery
+  data/changelog.ts   Nội dung trang What's new (thêm bản mới lên đầu)
   components/         Giao diện (Studio, Gallery, Palettes, Saved)
   sprite.ts           Icon từ bộ [HL] Icons
 ```
@@ -51,8 +52,17 @@ src/
 1. Thêm id vào `StyleId` và một mục vào `STYLES` trong `src/data/styles.ts`.
 2. Thêm đoạn GLSL cùng id vào `BODIES` trong `src/engine/shader.ts`; đoạn này gán màu OKLab cho `c`. Các thanh trượt đến shader qua `u_p.x`, `u_p.y`, `u_p.z`, `u_p.w` (giá trị 0..1). TypeScript báo lỗi nếu thiếu một trong hai.
 
+## Đưa lên hosting
+
+Bản build là trang tĩnh trong `dist/`, chạy được ở bất kỳ đâu, kể cả thư mục con (đường dẫn tương đối).
+
+- **Netlify:** kết nối repo, Netlify tự đọc `netlify.toml`.
+- **Vercel:** kết nối repo, Vercel tự nhận Vite (build `npm run build`, thư mục `dist`).
+- **Server riêng (ví dụ feralui.dev/gradients):** chạy `npm ci && npm run build` rồi chép `dist/` lên thư mục `/gradients`.
+
+GitHub Actions (`.github/workflows/ci.yml`) build lại mỗi lần đẩy code, để biết sớm nếu có lỗi.
+
 ## Việc còn lại
 
 - Nối `src/account.ts` với đăng nhập và thanh toán thật. Hiện nút "Upgrade to Pro" chỉ bật Pro trên máy.
-- Trang What's new chưa làm lại.
 - Video xuất ra WebM (MP4 trên Safari) bằng MediaRecorder và được ghi theo thời gian thực. File WebM từ trình duyệt không ghi thời lượng, nên vài trình phát hiện thời lượng trống; vẫn phát bình thường.
