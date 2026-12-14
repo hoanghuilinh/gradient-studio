@@ -12,7 +12,7 @@
 - Undo/Redo (nút ở mục Colours, Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z hoặc Ctrl+Y), gom thao tác kéo liên tục thành một bước. Bảng phím tắt: bấm `?` hoặc nút bàn phím.
 - CI: job `check` (lint, typecheck, build) và job `e2e` chạy Chromium và WebKit (Safari) (Playwright: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi ở 5 trang, 375px và 1280px, sáng và tối).
 - Video WebM có thời lượng đúng (trước đây trình phát báo không rõ, không tua được).
-- **Host: Vercel** (project `gradient-studio` trong hoanghuilinh's projects). Mỗi push lên `main` tự deploy production, mỗi PR có bản preview. Hobby chỉ deploy commit do Linh làm tác giả: luôn commit bằng email noreply của Linh.
+- **Host: Vercel** (project `gradient-studio` trong hoanghuilinh's projects). **Deploy tự động đã tắt** (`"git": {"deploymentEnabled": false}` trong `vercel.json`): gói Hobby giới hạn 100 lần deploy, Linh xem thử ở `localhost`. Push hay merge PR không deploy nữa; production vẫn là bản trước đó. Chỉ deploy khi Linh yêu cầu (xem mục "Deploy khi Linh yêu cầu" trong `CLAUDE.md`). Hobby chỉ deploy commit do Linh làm tác giả: luôn commit bằng email noreply của Linh.
 - Vercel Web Analytics: mã đã gắn (chỉ chạy khi build trên Vercel). Gói Hobby chỉ đếm lượt xem trang; đếm sự kiện (kiểu nào được chọn, xuất định dạng nào) cần gói Pro.
 - Thẻ meta mô tả và ảnh chia sẻ (`public/og.jpg`, 1200×630, chụp từ chính renderer). Tên miền trong `og:image` lấy từ Vercel lúc build.
 - Trang 404 riêng (`src/app/not-found.tsx`, Tailwind).
@@ -35,6 +35,7 @@
 | 11/12 | Commit bằng email noreply GitHub của Linh | Gắn với tài khoản GitHub, không lộ email công việc |
 | 11/12 | Thêm `fix-webm-duration` (tải khi cần) | MediaRecorder không ghi thời lượng vào WebM; thư viện nhỏ (4 kB gzip), chỉ tải lúc xuất video |
 | 11/12 | Host trên Vercel | Linh chọn; preview cho mỗi PR |
+| 14/12 | Tắt deploy tự động của Vercel, xem thử ở `localhost` | Hobby giới hạn 100 lần deploy; chỉ deploy khi Linh yêu cầu để chia sẻ |
 | 11/12 | Thêm `@vercel/analytics` (tải khi cần, chỉ trên Vercel) | Biết lượng người dùng; không cookie nên không cần banner đồng ý |
 | 11/12 | v2: Next.js 16, Tailwind 4, shadcn (preset `b27MIq36`, Base UI, Neutral, vàng), icon HL thay Lucide | Cần trang SEO, đã ở Vercel, chung stack với Healing Icons. Xem `docs/ke-hoach-v2.md` |
 | 11/12 | v2: bố cục 3 cột, vàng chỉ cho nút chính | Chỉnh màu cần nền trung tính; chỉnh màu không phải cuộn qua 34 kiểu |

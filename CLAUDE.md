@@ -39,6 +39,11 @@ Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Route
 - Tác giả commit: `Linh Hoang <hoanghuilinh@users.noreply.github.com>`, cuối commit có dòng `Co-Authored-By` của Claude. Lời commit và PR viết tiếng Việt, ngắn, nói thay đổi gì và vì sao.
 - Proxy của phiên cloud chặn GraphQL: dùng REST (`gh api repos/hoanghuilinh/gradient-studio/...`). Đổi Settings repo, xoá nhánh trên GitHub qua giao diện: Linh làm tay, Claude gửi link thẳng tới trang cài đặt.
 
+## Deploy khi Linh yêu cầu
+
+- Vercel **không** tự deploy (`vercel.json`: `"git": {"deploymentEnabled": false}`), vì gói Hobby giới hạn 100 lần deploy. Linh xem thử bằng `npm run dev` ở `localhost:3000`. Không gửi link preview Vercel, không tự bật lại deploy.
+- Chỉ deploy khi Linh nói rõ (dự án sẵn sàng publish, hoặc cần link để chia sẻ). Cách làm: merge lên `main` nếu chưa, rồi `npx vercel deploy --prod` từ `main` (lần đầu cần `npx vercel login` và `npx vercel link`, Linh đăng nhập). Hoặc Linh bấm Redeploy ở https://vercel.com/hoanghuilinhs-projects/gradient-studio/deployments . Báo lại link production sau khi xong.
+
 ## Kiểm tra trước khi commit
 
 ```bash
