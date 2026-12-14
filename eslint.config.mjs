@@ -5,13 +5,11 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // The 1.0 interface, kept running until step 2 of docs/ke-hoach-v2.md replaces it.
-  // It predates the React Compiler rules; new code must pass them.
+  // Thumbnails are data URLs drawn by our own WebGL renderer in the browser;
+  // next/image has nothing to optimise there.
   {
-    files: ["src/legacy/**"],
+    files: ["src/components/**"],
     rules: {
-      "react-hooks/refs": "off",
-      "react-hooks/set-state-in-effect": "off",
       "@next/next/no-img-element": "off",
     },
   },

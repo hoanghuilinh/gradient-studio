@@ -1,9 +1,10 @@
 # HANDOFF
 
-## Trạng thái (11/12/2026)
+## Trạng thái (14/12/2026)
 
-**v2, bước 1 xong (nhánh `claude/v2`, chưa lên `main`):** Next.js 16, React 19, Tailwind 4, shadcn preset `b27MIq36` đã dựng. Giao diện 1.0 chạy nguyên trong Next (`src/legacy/`, chỉ render ở trình duyệt). e2e Chromium 12/12 trên bản Next. Trang 404 viết lại bằng Tailwind. `lucide-react` bị CI chặn. `vercel.json` ép Vercel build theo Next.js. Mockup v2 (có bảng chọn màu chạy thật, Gallery, trang SEO): https://claude.ai/artifact/2tANU3KAued33hvJTcSjzW
-**Tiếp theo:** bước 2 (Studio bố cục 3 cột theo mockup).
+**v2, bước 2 xong (nhánh `claude/v2`, chưa lên `main`):** Studio làm lại bằng Tailwind theo mockup (`src/components/`, gốc là `app.tsx`). Máy tính: 3 cột (Style 264px, canvas, Inspector 320px gồm Colours, Adjust, Effects), cao đúng một màn hình. Điện thoại: canvas dính trên cùng, 3 tab Style / Colours / Adjust, thanh Save, Share, Export dưới đáy. Gallery, Palettes, Saved, What's new chuyển sang Tailwind, vẫn là trang riêng theo `#hash` (bước 4 làm lại). Đã xoá `src/legacy/`. Thêm ô tìm kiểu và nút "Reset sliders" riêng. Sửa lỗi canvas mất WebGL khi chạy `npm run dev` (React dev mount 2 lần, `dispose()` làm mất context). `--muted-foreground` bản sáng đậm hơn preset để đạt 4.5:1. e2e trên máy: Chromium và WebKit qua, thêm test axe cho từng tab điện thoại. Mockup v2: https://claude.ai/artifact/2tANU3KAued33hvJTcSjzW
+**Tiếp theo:** Linh duyệt rồi đưa `claude/v2` lên `main`; sau đó bước 3 (Color picker, Slider shadcn, thanh điều khiển trên canvas, Export dialog, Toast có Undo).
+**Chạy ở máy Linh** (không còn phiên cloud): cài trình duyệt cho e2e một lần bằng `npx playwright install chromium webkit`.
 
 
 - Bản 1.0 đã xong và nằm trên `main`: 34 kiểu trong 4 nhóm (Soft, Lines, Shapes, Scenes), Gallery 24 mẫu, Palettes 12 bộ, Saved, What's new, xuất PNG (tới 5K), copy ảnh vào clipboard (3 cỡ, phím tắt Cmd/Ctrl+C ở Studio khi không chọn chữ; không dùng Cmd/Ctrl+Shift+C vì trùng phím mở DevTools), CSS, video (WebM, MP4 trên Safari), link chia sẻ, sáng và tối.

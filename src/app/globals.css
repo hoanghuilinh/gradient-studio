@@ -60,7 +60,7 @@
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.51 0 0); /* preset 0.556 only reaches 4.3:1 on --muted */
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -130,4 +130,46 @@
 }
 @keyframes drift {
   to { transform: rotate(12deg) scale(1.08) translate(2%, -2%); }
+}
+
+/* ---------- Studio canvas: rings and ramp handles sit on user colours ---------- */
+.stage { touch-action: none; }
+.stage:fullscreen { border-radius: 0; }
+.stage:fullscreen .stage-ring { display: none; }
+
+.stage-ring {
+  position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0;
+  border-radius: 50%; border: 3px solid #fff; background: var(--c);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.25);
+  cursor: grab; touch-action: none; transition: transform 0.12s;
+}
+.stage-ring.is-center { background: rgb(255 255 255 / 0.25); backdrop-filter: blur(2px); }
+.stage-ring.is-center::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #fff; }
+.stage-ring:hover, .stage-ring:focus-visible { transform: scale(1.12); }
+.stage-ring:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.stage-ring.is-drag { cursor: grabbing; transform: scale(1.2); }
+.stage-ring-label {
+  position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
+  white-space: nowrap; pointer-events: none;
+  padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 550;
+  background: rgb(255 255 255 / 0.95); color: #0a0a0a; box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+  opacity: 0; transition: opacity 0.12s;
+}
+.stage-ring-label em { font-style: normal; color: #525252; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; margin-left: 4px; }
+.stage-ring:hover .stage-ring-label, .stage-ring:focus-visible .stage-ring-label, .stage-ring.is-drag .stage-ring-label { opacity: 1; }
+
+.ramp {
+  position: relative; flex: none; height: 28px; border-radius: 999px; margin: 0 2px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+.ramp-handle {
+  position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0;
+  border-radius: 50%; border: 3px solid #fff; background: var(--c);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); cursor: ew-resize; touch-action: none; transition: transform 0.12s;
+}
+.ramp-handle:hover, .ramp-handle.is-drag { transform: scale(1.15); }
+.ramp-handle:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-ring, .stage-ring-label, .ramp-handle { transition: none; }
 }

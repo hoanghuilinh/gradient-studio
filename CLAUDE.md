@@ -2,7 +2,7 @@
 
 Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Router) + React 19 + TypeScript, Tailwind 4, shadcn (preset `b27MIq36`, Base UI), vẽ bằng WebGL. Chủ dự án: Linh.
 
-Đang làm v2 theo `docs/ke-hoach-v2.md` trên nhánh dài `claude/v2`: mỗi bước một PR vào `claude/v2`, xong bước 2 mới đưa lên `main`. Giao diện 1.0 tạm nằm ở `src/legacy/` cho tới khi bước 2 thay nó.
+Đang làm v2 theo `docs/ke-hoach-v2.md` trên nhánh dài `claude/v2`: mỗi bước một PR vào `claude/v2`, xong bước 2 mới đưa lên `main`. Giao diện nằm ở `src/components/` (`app.tsx` là gốc), class dùng chung ở `src/lib/ui.ts`.
 
 ## Mở đầu mỗi phiên
 
