@@ -1,0 +1,464 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { GalleryItem } from '@/data/gallery';
+import { PALETTES } from '@/data/palettes';
+import { STYLES, defaultParams, styleById, type StyleId } from '@/data/styles';
+import { toCss } from '@/engine/css';
+import { renderThumb, renderToBlob, renderVideo, videoFormat } from '@/engine/renderer';
+import {
+  addColour, decodeShare, defaultDesign, encodeShare, fromPalette, loadDraft, loadSaved, paramsOf,
+  removeColour, resetLayout, resetParams, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
+} from '@/state/design';
+import { useUndoable } from '@/state/history';
+import { btn, focusRing, iconBtn } from '@/lib/ui';
+import { CssDialog, Dialog } from './dialog';
+import { COPY_SIZES, ExportMenu, type ExportSize, type VideoSize } from './export-menu';
+import { Icon } from './icon';
+import { AdjustSection, ColoursSection, EffectsSection } from './inspector';
+import { Stage, type StageHandle } from './stage';
+import { StylePanel } from './style-panel';
+import { GalleryView, NewsView, PaletteView, SavedView } from './views';
+
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const MOD = IS_MAC ? '⌘' : 'Ctrl+';
+const UNDO_KEY = `${MOD}Z`;
+const REDO_KEY = IS_MAC ? '⌘⇧Z' : 'Ctrl+Y';
+const COPY_KEY = `${MOD}C`;
+const SHORTCUTS: [string, string][] = [
+  [UNDO_KEY, 'Undo'],
+  [REDO_KEY, 'Redo'],
+  [COPY_KEY, 'Copy the image (size last picked in Export)'],
+  ['Arrow keys', 'Nudge the focused ring or stop'],
+  ['Shift + arrow keys', 'Nudge further'],
+  ['?', 'Show these shortcuts'],
+];
+const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
+
+function initialDesign(): Design {
+  const m = location.hash.match(/^#d=(.+)$/);
+  if (m) {
+    const shared = decodeShare(m[1]);
+    history.replaceState(null, '', location.pathname + location.search);
+    if (shared) return shared;
+  }
+  return loadDraft() ?? defaultDesign();
+}
+
+type Theme = 'light' | 'dark';
+type View = 'studio' | 'gallery' | 'palettes' | 'saved' | 'news';
+const VIEWS: View[] = ['studio', 'gallery', 'palettes', 'saved', 'news'];
+const NAV: { id: View; label: string }[] = [
+  { id: 'studio', label: 'Studio' },
+  { id: 'gallery', label: 'Gallery' },
+  { id: 'palettes', label: 'Palettes' },
+];
+const viewFromHash = (): View => {
+  const h = location.hash.replace('#', '') as View;
+  return VIEWS.includes(h) ? h : 'studio';
+};
+
+/** Phone layout shows one panel at a time under the canvas; desktop shows all three columns. */
+type Panel = 'style' | 'colours' | 'adjust';
+const PANELS: { id: Panel; label: string }[] = [
+  { id: 'style', label: 'Style' },
+  { id: 'colours', label: 'Colours' },
+  { id: 'adjust', label: 'Adjust' },
+];
+
+export function App() {
+  const [design, setDesign, hist] = useUndoable<Design>(initialDesign);
+  const [view, setView] = useState<View>(() => viewFromHash());
+  const [panel, setPanel] = useState<Panel>('style');
+  const [saved, setSaved] = useState<SavedItem[]>(loadSaved);
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('gs-theme') as Theme) || 'light');
+  const [css, setCss] = useState<{ css: string; exact: boolean } | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [copySize, setCopySize] = useState<ExportSize>(COPY_SIZES[1]);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const stageRef = useRef<StageHandle>(null);
+
+  const style = styleById(design.style);
+
+  useEffect(() => { saveDraft(design); }, [design]);
+  useEffect(() => {
+    const target = view === 'studio' ? location.pathname + location.search : `#${view}`;
+    if ((view === 'studio' && location.hash) || (view !== 'studio' && location.hash !== `#${view}`)) history.pushState(null, '', target);
+  }, [view]);
+  useEffect(() => {
+    const on = () => setView(viewFromHash());
+    window.addEventListener('popstate', on);
+    return () => window.removeEventListener('popstate', on);
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('gs-theme', theme);
+  }, [theme]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  /* ---------- style thumbnails, redrawn (debounced) when colours change ---------- */
+  const [thumbs, setThumbs] = useState<Partial<Record<StyleId, string>>>({});
+  const thumbKey = JSON.stringify([design.colours, design.seed]);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const next: Partial<Record<StyleId, string>> = {};
+      try {
+        STYLES.forEach((s) => {
+          next[s.id] = renderThumb({ ...design, style: s.id, params: { [s.id]: defaultParams(s.id) }, grain: 0.08 }, 192, 128);
+        });
+        setThumbs(next);
+      } catch { /* WebGL unavailable: cards show names only */ }
+    }, 120);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [thumbKey]);
+
+  /* ---------- edits ---------- */
+  const update = useCallback((patch: Partial<Design>) => setDesign((d) => ({ ...d, ...patch })), [setDesign]);
+  const setColours = useCallback((colours: Colour[]) => setDesign((d) => ({ ...d, colours })), [setDesign]);
+  const setParam = (i: number, v: number) =>
+    setDesign((d) => {
+      const p = [...paramsOf(d)];
+      p[i] = v;
+      return { ...d, params: { ...d.params, [d.style]: p } };
+    });
+  const setColour = (i: number, hex: string) =>
+    setDesign((d) => ({ ...d, paletteName: 'Custom', colours: d.colours.map((c, k) => (k === i ? { ...c, hex } : c)) }));
+  const pickPreset = (id: string) => {
+    const p = PALETTES.find((x) => x.id === id)!;
+    setDesign((d) => ({ ...d, ...fromPalette(p) }));
+  };
+
+  const galleryDesign = useCallback((it: GalleryItem): Design => {
+    const p = PALETTES.find((x) => x.id === it.palette) ?? PALETTES[0];
+    const base = defaultDesign();
+    return {
+      ...base,
+      ...fromPalette(p),
+      style: it.style,
+      params: it.params ? { [it.style]: it.params } : {},
+      seed: it.seed ?? base.seed,
+      grain: it.grain ?? base.grain,
+      center: it.center ?? base.center,
+    };
+  }, []);
+
+  /* ---------- actions ---------- */
+  const title = design.paletteName === 'Custom' ? 'Custom colours' : design.paletteName;
+  const fileBase = `${title.toLowerCase().replace(/\s+/g, '-')}-${design.style}`;
+
+  const pixelsOf = (size: ExportSize) => {
+    if (size.w) return { w: size.w, h: size.h };
+    const el = stageRef.current?.element();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    return { w: Math.round((el?.clientWidth ?? 1600) * dpr), h: Math.round((el?.clientHeight ?? 1000) * dpr) };
+  };
+
+  // Paste straight into Figma, Notion, Slides or chat. The ClipboardItem gets a
+  // promise so Safari still sees the click as the user gesture while we render.
+  const copyImage = async (size: ExportSize) => {
+    setCopySize(size);
+    const { w, h } = pixelsOf(size);
+    setBusy('Rendering…');
+    try {
+      const png = renderToBlob(design, w, h, stageRef.current?.time() ?? 0);
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+      setToast('Image copied. Paste it anywhere');
+    } catch {
+      setToast('Copy failed. Your browser blocked the clipboard.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const download = (blob: Blob, name: string) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  const exportPng = async (size: ExportSize) => {
+    const { w, h } = pixelsOf(size);
+    setBusy('Rendering…');
+    try {
+      download(await renderToBlob(design, w, h, stageRef.current?.time() ?? 0), `${fileBase}-${w}x${h}.png`);
+      setToast('PNG downloaded');
+    } catch (e) {
+      setToast(`Export failed: ${(e as Error).message}`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const exportVideo = async (size: VideoSize) => {
+    if (busy) return;
+    setBusy('Recording video… 0%');
+    try {
+      const { blob, ext } = await renderVideo({ ...design, motion: true }, size.w, size.h, size.seconds, stageRef.current?.time() ?? 0,
+        (f) => setBusy(`Recording video… ${Math.round(f * 100)}%`));
+      download(blob, `${fileBase}-${size.w}x${size.h}.${ext}`);
+      setToast('Video downloaded');
+    } catch (e) {
+      setToast(`Video failed: ${(e as Error).message}`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const showCss = () => setCss(toCss(design, stageRef.current?.aspect() ?? 16 / 10));
+
+  const copy = async (text: string, msg: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setToast(msg);
+    } catch {
+      setToast('Copy failed. Your browser blocked the clipboard.');
+    }
+  };
+
+  const save = () => {
+    let thumb = '';
+    try { thumb = renderThumb(design, 480, 300); } catch { /* no WebGL */ }
+    const item: SavedItem = { id: crypto.randomUUID(), name: `${title} · ${style.name}`, design, thumb, savedAt: Date.now() };
+    const next = [item, ...saved];
+    setSaved(next);
+    storeSaved(next);
+    setToast('Saved');
+  };
+
+  const share = () => copy(`${location.origin}${location.pathname}#d=${encodeShare(design)}`, 'Link copied');
+
+  const fullScreen = () => {
+    const el = stageRef.current?.element();
+    if (!el) return;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else el.requestFullscreen?.().catch(() => setToast('Full screen is not available here'));
+  };
+
+  // Studio shortcuts. Cmd/Ctrl+C copies the picture when no text is selected, using
+  // the size last picked in the menu (Cmd/Ctrl+Shift+C opens the browser's inspector).
+  // Inside text fields and dialogs the browser's own shortcuts win.
+  const keys = useRef({ copy: copyImage, hist, copySize });
+  useEffect(() => { keys.current = { copy: copyImage, hist, copySize }; });
+  useEffect(() => {
+    if (view !== 'studio') return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('input, textarea, select, [contenteditable], [role=dialog]')) return;
+      const k = e.key.toLowerCase();
+      const mod = e.metaKey || e.ctrlKey;
+      const { copy: copyNow, hist: h, copySize: size } = keys.current;
+      if (!mod && !e.altKey && e.key === '?') { e.preventDefault(); setKeysOpen(true); return; }
+      if (!mod || e.altKey) return;
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); h.undo(); }
+      else if ((k === 'z' && e.shiftKey) || (k === 'y' && !e.shiftKey)) { e.preventDefault(); h.redo(); }
+      else if (k === 'c' && !e.shiftKey && canCopyImage && !window.getSelection()?.toString()) { e.preventDefault(); copyNow(size); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [view]);
+
+  const exportMenu = (side: 'down' | 'up') => (
+    <ExportMenu
+      side={side}
+      canVideo={!!videoFormat()}
+      canCopyImage={canCopyImage}
+      copySize={copySize.id}
+      shortcut={COPY_KEY}
+      onCopyImage={copyImage}
+      onPng={exportPng}
+      onVideo={exportVideo}
+      onCss={showCss}
+    />
+  );
+
+  const navItem = (on: boolean) =>
+    `inline-flex h-8 items-center rounded-full px-3.5 text-sm font-medium ${on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'} ${focusRing}`;
+
+  return (
+    <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2.5">
+        <div className="flex items-center gap-2.5">
+          <span aria-hidden="true" className="size-6 rounded-[7px] bg-[linear-gradient(135deg,#F2939B,#2350A5)]" />
+          <h1 className="text-[15px] font-bold tracking-tight">Gradient Studio</h1>
+          <button
+            className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium ${view === 'news' ? 'bg-foreground text-background' : 'bg-muted text-foreground hover:bg-accent'} ${focusRing}`}
+            onClick={() => setView('news')}
+            aria-label="What's new"
+            aria-current={view === 'news' ? 'page' : undefined}
+          >
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+            New
+          </button>
+        </div>
+        <nav aria-label="Main" className="flex gap-0.5 rounded-full bg-muted p-[3px] max-lg:order-last max-lg:w-full">
+          {NAV.map((n) => (
+            <button key={n.id} className={`${navItem(view === n.id)} max-lg:flex-1 max-lg:justify-center`} onClick={() => setView(n.id)} aria-current={view === n.id ? 'page' : undefined}>
+              {n.label}
+            </button>
+          ))}
+        </nav>
+        <div className="flex-1" />
+        <button className={`${btn} max-sm:w-9 max-sm:justify-center max-sm:px-0`} onClick={() => setView('saved')} aria-current={view === 'saved' ? 'page' : undefined}>
+          <Icon name="bookmark" />
+          <span className="max-sm:sr-only">Saved</span>
+          {saved.length > 0 && <span className="text-xs text-muted-foreground max-sm:sr-only">{saved.length}</span>}
+        </button>
+        <button
+          className={`${btn} w-9 justify-center px-0`}
+          onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+          aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+          title={theme === 'light' ? 'Dark theme' : 'Light theme'}
+        >
+          <Icon name={theme === 'light' ? 'moon' : 'sun'} />
+        </button>
+        {view === 'studio' && <div className="max-lg:hidden">{exportMenu('down')}</div>}
+      </header>
+
+      {view === 'news' ? (
+        <main className="flex-1 overflow-y-auto"><NewsView /></main>
+      ) : view === 'gallery' ? (
+        <main className="flex-1 overflow-y-auto">
+          <GalleryView toDesign={galleryDesign} onOpen={(it) => { setDesign(galleryDesign(it)); setView('studio'); }} />
+        </main>
+      ) : view === 'palettes' ? (
+        <main className="flex-1 overflow-y-auto">
+          <PaletteView
+            current={design.paletteName}
+            onCopy={copy}
+            onUse={(p) => { setDesign((d) => ({ ...d, ...fromPalette(p) })); setView('studio'); setToast(`${p.name} in use`); }}
+          />
+        </main>
+      ) : view === 'saved' ? (
+        <main className="flex-1 overflow-y-auto">
+          <SavedView
+            items={saved}
+            onBack={() => setView('studio')}
+            onOpen={(it) => { setDesign(it.design); setView('studio'); }}
+            onDelete={(id) => {
+              const next = saved.filter((s) => s.id !== id);
+              setSaved(next);
+              storeSaved(next);
+            }}
+          />
+        </main>
+      ) : (
+        <main className="flex flex-1 flex-col pb-20 lg:grid lg:min-h-0 lg:grid-cols-[264px_minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)] lg:pb-0">
+          {/* Canvas column. On phones it sticks to the top so the picture stays in view while editing. */}
+          <section
+            aria-label="Canvas"
+            className="z-20 flex flex-col gap-3 bg-background p-3 max-lg:sticky max-lg:top-0 max-lg:h-[46svh] max-lg:border-b max-lg:border-border lg:col-start-2 lg:row-start-1 lg:px-5 lg:py-4"
+          >
+            <div className="flex items-center gap-2 max-lg:order-last">
+              <p className="bar-title flex min-w-0 flex-1 items-baseline gap-2">
+                <strong className="truncate text-base font-semibold tracking-tight lg:text-lg">{title}</strong>
+                <span className="truncate text-[13px] text-muted-foreground">{style.name} · {design.colours.length} colours</span>
+              </p>
+              <button className={iconBtn} onClick={hist.undo} disabled={!hist.canUndo} aria-label={`Undo (${UNDO_KEY})`} title={`Undo (${UNDO_KEY})`}>
+                <Icon name="undo" />
+              </button>
+              <button className={iconBtn} onClick={hist.redo} disabled={!hist.canRedo} aria-label={`Redo (${REDO_KEY})`} title={`Redo (${REDO_KEY})`}>
+                <Icon name="redo" />
+              </button>
+              <button className={`${iconBtn} max-lg:hidden`} onClick={() => setKeysOpen(true)} aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">
+                <Icon name="keyboard" />
+              </button>
+              <button className={iconBtn} onClick={fullScreen} aria-label="Full screen preview" title="Full screen preview">
+                <Icon name="expand" />
+              </button>
+              <div className="flex gap-2 max-lg:hidden">
+                <button className={btn} onClick={save}><Icon name="bookmark" /> Save</button>
+                <button className={btn} onClick={share}><Icon name="link" /> Share</button>
+              </div>
+            </div>
+            <Stage ref={stageRef} design={design} onColours={setColours} onCenter={(center) => update({ center })} />
+          </section>
+
+          <div className="sticky top-[46svh] z-20 flex gap-1 border-b border-border bg-background px-3 py-2.5 lg:hidden" role="group" aria-label="Panels">
+            {PANELS.map((p) => (
+              <button
+                key={p.id}
+                className={`h-9 flex-1 rounded-full text-sm font-medium ${panel === p.id ? 'bg-foreground text-background' : 'bg-muted text-foreground'} ${focusRing}`}
+                onClick={() => setPanel(p.id)}
+                aria-pressed={panel === p.id}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          <aside
+            aria-label="Styles"
+            className={`bg-card p-4 lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:border-r lg:border-border ${panel === 'style' ? '' : 'max-lg:hidden'}`}
+          >
+            <StylePanel value={design.style} thumbs={thumbs} onPick={(id) => update({ style: id })} />
+          </aside>
+
+          <aside
+            aria-label="Inspector"
+            className={`bg-card lg:col-start-3 lg:row-start-1 lg:overflow-y-auto lg:border-l lg:border-border ${panel === 'style' ? 'max-lg:hidden' : ''}`}
+          >
+            <ColoursSection
+              design={design}
+              className={panel === 'colours' ? '' : 'max-lg:hidden'}
+              onColour={setColour}
+              onAdd={() => setDesign(addColour)}
+              onRemove={(i) => setDesign((d) => removeColour(d, i))}
+              onPreset={pickPreset}
+              onShuffle={() => setDesign(shuffle)}
+              onTidy={() => setDesign(resetLayout)}
+            />
+            <AdjustSection
+              design={design}
+              className={panel === 'adjust' ? '' : 'max-lg:hidden'}
+              onParam={setParam}
+              onChange={update}
+              onResetParams={() => setDesign(resetParams)}
+            />
+            <EffectsSection design={design} className={panel === 'adjust' ? '' : 'max-lg:hidden'} onChange={update} />
+          </aside>
+
+          {/* Phone action bar */}
+          <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-border bg-card/95 px-3 py-2.5 backdrop-blur lg:hidden">
+            <button className={`${btn} w-11 justify-center px-0`} onClick={save} aria-label="Save" title="Save">
+              <Icon name="bookmark" />
+            </button>
+            <button className={`${btn} w-11 justify-center px-0`} onClick={share} aria-label="Share" title="Share">
+              <Icon name="link" />
+            </button>
+            <div className="flex-1" />
+            {exportMenu('up')}
+          </div>
+        </main>
+      )}
+
+      {keysOpen && (
+        <Dialog title="Keyboard shortcuts" onClose={() => setKeysOpen(false)}>
+          <dl className="flex flex-col gap-2">
+            {SHORTCUTS.map(([k, what]) => (
+              <div key={k} className="flex items-center gap-3 text-sm">
+                <dt className="w-36 flex-none"><kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs font-medium">{k}</kbd></dt>
+                <dd>{what}</dd>
+              </div>
+            ))}
+          </dl>
+        </Dialog>
+      )}
+      {css && <CssDialog css={css.css} exact={css.exact} onClose={() => setCss(null)} onCopy={() => copy(css.css, 'CSS copied')} />}
+      {(toast || busy) && (
+        <div
+          className="toast fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-foreground px-4 py-2.5 text-sm font-medium text-background shadow-lg lg:bottom-6"
+          role="status"
+        >
+          {busy ?? toast}
+        </div>
+      )}
+    </div>
+  );
+}

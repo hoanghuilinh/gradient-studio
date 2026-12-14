@@ -1,8 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { colourName } from '../data/palettes';
-import { styleById } from '../data/styles';
-import { Renderer } from '../engine/renderer';
-import { centerOf, type Colour, type Design } from '../state/design';
+import { colourName } from '@/data/palettes';
+import { styleById } from '@/data/styles';
+import { Renderer } from '@/engine/renderer';
+import { centerOf, type Colour, type Design } from '@/state/design';
 
 export interface StageHandle {
   /** Current animation time, so exports match the frame on screen. */
@@ -32,7 +32,8 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onColours, onCenter }, ref) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasHostRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rendererRef = useRef<Renderer | null>(null);
   const timeRef = useRef(0);
   const designRef = useRef(design);
@@ -40,7 +41,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onC
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [drag, setDrag] = useState<string | null>(null);
 
-  designRef.current = design;
+  useEffect(() => { designRef.current = design; });
   const style = styleById(design.style);
 
   useImperativeHandle(ref, () => ({
@@ -49,15 +50,30 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onC
     element: () => wrapRef.current,
   }), [size]);
 
-  // Create the renderer once.
+  // Create the canvas and renderer on mount. dispose() loses the WebGL context for good,
+  // so each mount gets a fresh canvas (React's dev mode mounts twice).
   useEffect(() => {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'absolute inset-0 block size-full';
+    canvasHostRef.current!.appendChild(canvas);
+    canvasRef.current = canvas;
     try {
-      rendererRef.current = new Renderer(canvasRef.current!);
+      rendererRef.current = new Renderer(canvas);
     } catch (e) {
+      // WebGL can only be tried once the canvas exists; this runs once, on mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setError((e as Error).message);
     }
-    return () => rendererRef.current?.dispose();
+    return () => {
+      rendererRef.current?.dispose();
+      rendererRef.current = null;
+      canvas.remove();
+    };
   }, []);
+
+  useEffect(() => {
+    canvasRef.current?.setAttribute('aria-label', `${style.name} gradient preview`);
+  }, [style.name]);
 
   // Track the canvas size.
   useEffect(() => {
@@ -73,7 +89,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onC
   // Draw: once per change when still, every frame when moving.
   useEffect(() => {
     const r = rendererRef.current;
-    if (!r || !size.w) return;
+    if (!r || !size.w || !size.h) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.round(size.w * dpr), h = Math.round(size.h * dpr);
     if (!design.motion) {
@@ -110,14 +126,14 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onC
   };
 
   return (
-    <div className="stage-wrap">
-      <div className="stage" ref={wrapRef}>
-        <canvas ref={canvasRef} aria-label={`${style.name} gradient preview`} />
-        {error && <div className="stage-error">Your browser could not start WebGL: {error}</div>}
+    <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+      <div className="stage relative min-h-0 flex-1 overflow-hidden rounded-2xl bg-muted shadow-[0_0_0_1px_var(--border)]" ref={wrapRef}>
+        <div ref={canvasHostRef} className="absolute inset-0" />
+        {error && <div className="absolute inset-0 grid place-items-center p-6 text-center text-muted-foreground">Your browser could not start WebGL: {error}</div>}
         {rings.map((r) => (
           <button
             key={r.key}
-            className={`ring ${drag === r.key ? 'is-drag' : ''} ${r.key === 'center' ? 'is-center' : ''}`}
+            className={`stage-ring ${drag === r.key ? 'is-drag' : ''} ${r.key === 'center' ? 'is-center' : ''}`}
             style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%`, ['--c' as string]: r.hex }}
             aria-label={`Move ${r.label}`}
             onPointerDown={(e) => {
@@ -134,15 +150,15 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onC
               r.move(clamp01(r.x + d[0]), clamp01(r.y + d[1]));
             }}
           >
-            <span className="ring-label">
+            <span className="stage-ring-label">
               {r.label} {r.hexLabel && <em>{r.hexLabel}</em>}
             </span>
           </button>
         ))}
       </div>
       {style.placement !== 'spots' && <RampBar colours={design.colours} onColours={onColours} />}
-      <p className="stage-hint">
-        {style.placement === 'spots' && 'Drag the rings to place each colour. Arrow keys nudge a focused ring.'}
+      <p className="m-0 hidden text-xs text-muted-foreground lg:block">
+        {style.placement === 'spots' && 'Drag a ring to move a colour. Arrow keys nudge a focused ring.'}
         {style.placement === 'ramp' && 'Drag the handles on the bar to set where each colour sits.'}
         {style.placement === 'center' && 'Drag the ring to move the centre, and the handles to set where each colour sits.'}
       </p>

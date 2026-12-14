@@ -1,16 +1,21 @@
 # HANDOFF
 
-## Trạng thái (11/12/2026)
+## Trạng thái (14/12/2026)
+
+**v2, bước 2 xong (nhánh `claude/v2`, chưa lên `main`):** Studio làm lại bằng Tailwind theo mockup (`src/components/`, gốc là `app.tsx`). Máy tính: 3 cột (Style 264px, canvas, Inspector 320px gồm Colours, Adjust, Effects), cao đúng một màn hình. Điện thoại: canvas dính trên cùng, 3 tab Style / Colours / Adjust, thanh Save, Share, Export dưới đáy. Gallery, Palettes, Saved, What's new chuyển sang Tailwind, vẫn là trang riêng theo `#hash` (bước 4 làm lại). Đã xoá `src/legacy/`. Thêm ô tìm kiểu và nút "Reset sliders" riêng. Sửa lỗi canvas mất WebGL khi chạy `npm run dev` (React dev mount 2 lần, `dispose()` làm mất context). `--muted-foreground` bản sáng đậm hơn preset để đạt 4.5:1. e2e trên máy: Chromium và WebKit qua, thêm test axe cho từng tab điện thoại. Mockup v2: https://claude.ai/artifact/2tANU3KAued33hvJTcSjzW
+**Tiếp theo:** Linh duyệt rồi đưa `claude/v2` lên `main`; sau đó bước 3 (Color picker, Slider shadcn, thanh điều khiển trên canvas, Export dialog, Toast có Undo).
+**Chạy ở máy Linh** (không còn phiên cloud): cài trình duyệt cho e2e một lần bằng `npx playwright install chromium webkit`.
+
 
 - Bản 1.0 đã xong và nằm trên `main`: 34 kiểu trong 4 nhóm (Soft, Lines, Shapes, Scenes), Gallery 24 mẫu, Palettes 12 bộ, Saved, What's new, xuất PNG (tới 5K), copy ảnh vào clipboard (3 cỡ, phím tắt Cmd/Ctrl+C ở Studio khi không chọn chữ; không dùng Cmd/Ctrl+Shift+C vì trùng phím mở DevTools), CSS, video (WebM, MP4 trên Safari), link chia sẻ, sáng và tối.
 - Miễn phí hoàn toàn, giấy phép MIT. Không còn gói Pro.
 - Undo/Redo (nút ở mục Colours, Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z hoặc Ctrl+Y), gom thao tác kéo liên tục thành một bước. Bảng phím tắt: bấm `?` hoặc nút bàn phím.
 - CI: job `check` (lint, typecheck, build) và job `e2e` chạy Chromium và WebKit (Safari) (Playwright: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi ở 5 trang, 375px và 1280px, sáng và tối).
 - Video WebM có thời lượng đúng (trước đây trình phát báo không rõ, không tua được).
-- **Host: Vercel** (project `gradient-studio` trong hoanghuilinh's projects). Mỗi push lên `main` tự deploy production, mỗi PR có bản preview. Hobby chỉ deploy commit do Linh làm tác giả: luôn commit bằng email noreply của Linh.
+- **Host: Vercel** (project `gradient-studio` trong hoanghuilinh's projects). **Deploy tự động đã tắt** (`"git": {"deploymentEnabled": false}` trong `vercel.json`): gói Hobby giới hạn 100 lần deploy, Linh xem thử ở `localhost`. Push hay merge PR không deploy nữa; production vẫn là bản trước đó. Chỉ deploy khi Linh yêu cầu (xem mục "Deploy khi Linh yêu cầu" trong `CLAUDE.md`). Hobby chỉ deploy commit do Linh làm tác giả: luôn commit bằng email noreply của Linh.
 - Vercel Web Analytics: mã đã gắn (chỉ chạy khi build trên Vercel). Gói Hobby chỉ đếm lượt xem trang; đếm sự kiện (kiểu nào được chọn, xuất định dạng nào) cần gói Pro.
 - Thẻ meta mô tả và ảnh chia sẻ (`public/og.jpg`, 1200×630, chụp từ chính renderer). Tên miền trong `og:image` lấy từ Vercel lúc build.
-- Trang 404 riêng (`public/404.html`, Vercel và Netlify tự dùng), không chạy JS của app.
+- Trang 404 riêng (`src/app/not-found.tsx`, Tailwind).
 - Đã bỏ workflow GitHub Pages (đã có Vercel). `netlify.toml` giữ lại cho ai muốn tự host.
 - Repo đang **Private**.
 - Bản xem thử (artifact): https://claude.ai/artifact/6Z6fmkGazKLyJUTXm2FCVJ. Trong khung này trình duyệt chặn tải file và link `#d=…`.
@@ -21,7 +26,7 @@
 |---|---|---|
 | 11/12 | Bỏ tab Text và Image | Khách hàng không dùng |
 | 11/12 | Phân loại 1 tầng, 4 nhóm Soft / Lines / Shapes / Scenes, lưới ảnh xem trước | Bản cũ 2 tầng chồng chéo, khó hiểu |
-| 11/12 | Vite + React, không Next.js | App chạy hoàn toàn ở trình duyệt (WebGL), không cần SSR hay route phía server |
+| 11/12 | ~~Vite + React, không Next.js~~ (đã thay bằng v2) | Lúc 1.0 app chạy hoàn toàn ở trình duyệt, không cần SSR |
 | 11/12 | CSS thuần với biến, không Tailwind / shadcn | Ít component, giao diện riêng; xem lại nếu chuyển stack |
 | 11/12 | Mỗi kiểu một chương trình shader, dịch khi cần | 34 nhánh trong một shader nặng trên điện thoại |
 | 11/12 | Trộn màu trong OKLab | Màu giữa sáng, không xám đục |
@@ -30,6 +35,7 @@
 | 11/12 | Commit bằng email noreply GitHub của Linh | Gắn với tài khoản GitHub, không lộ email công việc |
 | 11/12 | Thêm `fix-webm-duration` (tải khi cần) | MediaRecorder không ghi thời lượng vào WebM; thư viện nhỏ (4 kB gzip), chỉ tải lúc xuất video |
 | 11/12 | Host trên Vercel | Linh chọn; preview cho mỗi PR |
+| 14/12 | Tắt deploy tự động của Vercel, xem thử ở `localhost` | Hobby giới hạn 100 lần deploy; chỉ deploy khi Linh yêu cầu để chia sẻ |
 | 11/12 | Thêm `@vercel/analytics` (tải khi cần, chỉ trên Vercel) | Biết lượng người dùng; không cookie nên không cần banner đồng ý |
 | 11/12 | v2: Next.js 16, Tailwind 4, shadcn (preset `b27MIq36`, Base UI, Neutral, vàng), icon HL thay Lucide | Cần trang SEO, đã ở Vercel, chung stack với Healing Icons. Xem `docs/ke-hoach-v2.md` |
 | 11/12 | v2: bố cục 3 cột, vàng chỉ cho nút chính | Chỉnh màu cần nền trung tính; chỉnh màu không phải cuộn qua 34 kiểu |

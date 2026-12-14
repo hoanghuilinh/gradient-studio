@@ -155,3 +155,8 @@ export function decodeShare(s: string): Design | null {
     return null;
   }
 }
+
+/** Sliders of the current style back to their defaults; colours stay where they are. */
+export function resetParams(d: Design): Design {
+  return { ...d, params: { ...d.params, [d.style]: undefined } };
+}

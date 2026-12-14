@@ -1,6 +1,8 @@
 # Gradient Studio: hướng dẫn cho Claude
 
-Trình tạo gradient miễn phí, mã nguồn mở (MIT). Vite + React 18 + TypeScript, vẽ bằng WebGL. Chủ dự án: Linh.
+Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Router) + React 19 + TypeScript, Tailwind 4, shadcn (preset `b27MIq36`, Base UI), vẽ bằng WebGL. Chủ dự án: Linh.
+
+Đang làm v2 theo `docs/ke-hoach-v2.md` trên nhánh dài `claude/v2`: mỗi bước một PR vào `claude/v2`, xong bước 2 mới đưa lên `main`. Giao diện nằm ở `src/components/` (`app.tsx` là gốc), class dùng chung ở `src/lib/ui.ts`.
 
 ## Mở đầu mỗi phiên
 
@@ -12,16 +14,17 @@ Trình tạo gradient miễn phí, mã nguồn mở (MIT). Vite + React 18 + Typ
 
 | Lệnh | Việc |
 |---|---|
-| `npm run dev` | Chạy thử |
+| `npm run dev` | Chạy thử (Next dev server) |
 | `npm run lint` | ESLint (có luật React hooks) |
-| `npm run typecheck` | `tsc -b` |
-| `npm run build` | Build ra `dist/` |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run build` | `next build` |
 | `npm run check` | Cả ba lệnh trên, chạy trước khi commit |
 | `npm run test:e2e` | Playwright trên bản build: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi (cần `npm run build` trước) |
 
 ## Quy tắc lâu dài
 
-- **Icon:** chỉ dùng [HL] Icons của Linh, qua sprite `src/sprite.ts` (sinh bằng skill hl-icons, không sửa tay). Thêm icon: sinh lại sprite với đủ tên đang dùng, cập nhật `IconName` trong `src/components/Icon.tsx`. Bỏ icon không còn dùng. Không Lucide, Heroicons, Font Awesome, Material, emoji.
+- **Icon:** chỉ dùng [HL] Icons của Linh, qua sprite `src/sprite.ts` (sinh bằng skill hl-icons, không sửa tay; gắn vào trang trong `src/app/layout.tsx`). Thêm icon: sinh lại sprite với đủ tên đang dùng, cập nhật `IconName`. Bỏ icon không còn dùng. Không Lucide, Heroicons, Font Awesome, Material, emoji.
+- **shadcn:** thêm component bằng `npx shadcn@latest add <tên>`. Component sinh ra có `lucide-react`: thay ngay bằng icon HL trước khi commit; CI chặn mọi chỗ còn `lucide-react`.
 - **Không dùng dấu gạch ngang dài** (U+2014) ở code, tài liệu, giao diện.
 - **Thêm kiểu gradient:** id vào `StyleId` và mục vào `STYLES` (`src/data/styles.ts`), đoạn GLSL cùng id vào `BODIES` (`src/engine/shader.ts`). Đoạn GLSL gán màu OKLab cho `c`; thanh trượt là `u_p.xyzw` (0..1), tối đa 4.
 - **Khoá localStorage** có tiền tố `gs-` và hậu tố phiên bản (`gs-draft-v1`). Đổi cấu trúc thì đọc được dữ liệu cũ hoặc chuyển đổi, không làm mất bản lưu của người dùng.
@@ -35,6 +38,11 @@ Trình tạo gradient miễn phí, mã nguồn mở (MIT). Vite + React 18 + Typ
 - Mỗi việc một nhánh `claude/<chủ-đề>`, mở PR. Chờ CI xanh rồi squash merge, xoá nhánh. Claude tự merge.
 - Tác giả commit: `Linh Hoang <hoanghuilinh@users.noreply.github.com>`, cuối commit có dòng `Co-Authored-By` của Claude. Lời commit và PR viết tiếng Việt, ngắn, nói thay đổi gì và vì sao.
 - Proxy của phiên cloud chặn GraphQL: dùng REST (`gh api repos/hoanghuilinh/gradient-studio/...`). Đổi Settings repo, xoá nhánh trên GitHub qua giao diện: Linh làm tay, Claude gửi link thẳng tới trang cài đặt.
+
+## Deploy khi Linh yêu cầu
+
+- Vercel **không** tự deploy (`vercel.json`: `"git": {"deploymentEnabled": false}`), vì gói Hobby giới hạn 100 lần deploy. Linh xem thử bằng `npm run dev` ở `localhost:3000`. Không gửi link preview Vercel, không tự bật lại deploy.
+- Chỉ deploy khi Linh nói rõ (dự án sẵn sàng publish, hoặc cần link để chia sẻ). Cách làm: merge lên `main` nếu chưa, rồi `npx vercel deploy --prod` từ `main` (lần đầu cần `npx vercel login` và `npx vercel link`, Linh đăng nhập). Hoặc Linh bấm Redeploy ở https://vercel.com/hoanghuilinhs-projects/gradient-studio/deployments . Báo lại link production sau khi xong.
 
 ## Kiểm tra trước khi commit
 
